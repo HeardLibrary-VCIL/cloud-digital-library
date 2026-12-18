@@ -1,0 +1,51 @@
+[
+  {
+    "slug": "colorado-photochroms",
+    "title": "Colorado in Photochrom, 1898-1905",
+    "description": "Color photochrom prints of Colorado towns, peaks, passes and silver mines, published by the Detroit Photographic Co. around the turn of the twentieth century. From the Library of Congress Photochrom Print Collection.",
+    "published": true,
+    "featured": true,
+    "representative": "PHC-0001",
+    "works": [
+      "PHC-0001",
+      "PHC-0002",
+      "PHC-0003",
+      "PHC-0004",
+      "PHC-0005",
+      "PHC-0006",
+      "PHC-0007",
+      "PHC-0008",
+      "PHC-0009",
+      "PHC-0010",
+      "PHC-0011",
+      "PHC-0012"
+    ]
+  },
+  {
+    "slug": "wpa-national-park-posters",
+    "title": "National Park Posters of the WPA Era",
+    "description": "Silkscreen posters made for the National Park Service and the Federal Art Project between 1936 and 1940. From the Library of Congress Work Projects Administration Poster Collection.",
+    "published": true,
+    "featured": false,
+    "representative": "WPA-0001",
+    "works": ["WPA-0001", "WPA-0002", "WPA-0003", "WPA-0004", "WPA-0005", "WPA-0006", "WPA-0007"]
+  },
+  {
+    "slug": "childrens-books",
+    "title": "Children's Books, 1900-1924",
+    "description": "Opening pages of two illustrated American children's books: the first edition of The Wonderful Wizard of Oz (1900) and Little Jack Rabbit's Big Blue Book (1924).",
+    "published": true,
+    "featured": false,
+    "representative": "RBK-0001",
+    "works": ["RBK-0001", "RBK-0002"]
+  },
+  {
+    "slug": "peaks-of-the-west",
+    "title": "Peaks of the West",
+    "description": "A staff-curated draft that gathers mountain views from the other collections: a work can belong to any number of collections.",
+    "published": false,
+    "featured": false,
+    "representative": "PHC-0003",
+    "works": ["PHC-0003", "PHC-0002", "PHC-0010", "WPA-0004"]
+  }
+]

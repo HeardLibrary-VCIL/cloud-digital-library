@@ -1,0 +1,58 @@
+/*
+ * Base styles on top of Tailwind's preflight: the brand fonts and surface colours, token-coloured
+ * borders and placeholders, and two rules the CSP would otherwise need inline styles for.
+ */
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+
+  /* Preflight's placeholder is half the text colour, below AA contrast on the card. */
+  :where(input, textarea)::placeholder {
+    opacity: 1;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Set for two frames while light/dark mode switches (src/theme/color-mode.ts). */
+  .cdl-switching,
+  .cdl-switching *,
+  .cdl-switching *::before,
+  .cdl-switching *::after {
+    transition: none !important;
+  }
+
+  /* Base UI's scrollbar hiding, served here instead of the inline <style> it would inject
+     (disabled with <CSPProvider disableStyleElements>, so the stage's CSP needs no hash). */
+  .base-ui-disable-scrollbar {
+    scrollbar-width: none;
+  }
+  .base-ui-disable-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

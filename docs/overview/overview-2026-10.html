@@ -1,0 +1,3882 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Cloud Digital Library · Overview, October 2026</title>
+    <meta
+      name="description"
+      content="Overview of Cloud Digital Library, an open-source, serverless digital library core first built as a CU Boulder pilot: the staff app, the public site, images, PDFs, video and audio, architecture, decisions, APIs, testing, security, the live demo, known limits and next steps."
+    />
+    <style>
+      /*
+       * Colours, fonts and radius follow the product's "Reading Room" tokens
+       * (packages/admin-ui/src/styles/tokens.css): warm paper neutrals, a petrol "archive ink"
+       * primary and muted status colours, light by default and dark under prefers-color-scheme
+       * or the toggle. Fonts are named but never downloaded: the page makes no requests.
+       */
+      :root {
+        color-scheme: light;
+        --bg: #f7f6f3;
+        --surface: #ffffff;
+        --surface-2: #f0eee9;
+        --surface-3: #ebe8e1;
+        --ink: #1d1b18;
+        --ink-2: #3a3731;
+        --muted: #5f5a52;
+        --line: #e5e2db;
+        --line-2: #d4d0c6;
+        --primary: #1f4e5f;
+        --primary-fg: #ffffff;
+        --primary-text: #1f4e5f;
+        --info: #2a5d8f;
+        --success: #286b44;
+        --warning: #8b5200;
+        --danger: #b42318;
+        --brass: #cfb87c;
+        --viewer: #0f141a;
+        --shadow: 0 1px 2px rgba(29, 27, 24, 0.05), 0 4px 16px rgba(29, 27, 24, 0.05);
+        --radius: 12px;
+        --sans:
+          'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+        --serif:
+          'Source Serif 4 Variable', 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype',
+          Palatino, Charter, Georgia, ui-serif, serif;
+        --mono:
+          'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', SFMono-Regular,
+          Menlo, Consolas, monospace;
+        --nav-h: 56px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          color-scheme: dark;
+          --bg: #12110f;
+          --surface: #1b1a17;
+          --surface-2: #24221e;
+          --surface-3: #2a2824;
+          --ink: #f1eee8;
+          --ink-2: #d8d4cc;
+          --muted: #a39e94;
+          --line: #2d2b27;
+          --line-2: #3d3a34;
+          --primary: #7fb7c9;
+          --primary-fg: #0b1e25;
+          --primary-text: #9ccbdb;
+          --info: #8ab6e8;
+          --success: #6cc28f;
+          --warning: #e2a54a;
+          --danger: #f08a7e;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #12110f;
+        --surface: #1b1a17;
+        --surface-2: #24221e;
+        --surface-3: #2a2824;
+        --ink: #f1eee8;
+        --ink-2: #d8d4cc;
+        --muted: #a39e94;
+        --line: #2d2b27;
+        --line-2: #3d3a34;
+        --primary: #7fb7c9;
+        --primary-fg: #0b1e25;
+        --primary-text: #9ccbdb;
+        --info: #8ab6e8;
+        --success: #6cc28f;
+        --warning: #e2a54a;
+        --danger: #f08a7e;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+      }
+      :root {
+        /* 10% tints, as the product's badges use them */
+        --primary-soft: color-mix(in srgb, var(--primary) 11%, var(--surface));
+        --info-soft: color-mix(in srgb, var(--info) 11%, var(--surface));
+        --success-soft: color-mix(in srgb, var(--success) 11%, var(--surface));
+        --warning-soft: color-mix(in srgb, var(--warning) 11%, var(--surface));
+        --danger-soft: color-mix(in srgb, var(--danger) 10%, var(--surface));
+        --code-bg: var(--surface-2);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: calc(var(--nav-h) + 16px);
+        -webkit-text-size-adjust: 100%;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.6 var(--sans);
+        font-feature-settings: 'kern', 'liga', 'cv11';
+        text-rendering: optimizeLegibility;
+        overflow-wrap: break-word;
+      }
+      a {
+        color: var(--primary-text);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      [tabindex='0']:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+      code,
+      kbd {
+        font-family: var(--mono);
+        font-size: 0.85em;
+        background: var(--code-bg);
+        padding: 0.1em 0.35em;
+        border-radius: 5px;
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--serif);
+        line-height: 1.2;
+        margin: 0;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      h2 {
+        font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.35rem);
+        letter-spacing: -0.01em;
+      }
+      h3 {
+        font-size: 1.22rem;
+      }
+      h4 {
+        font-family: var(--sans);
+        font-size: 0.96rem;
+        font-weight: 650;
+      }
+      p {
+        margin: 0 0 1em;
+      }
+      ul,
+      ol {
+        padding-left: 1.25em;
+        margin: 0 0 1em;
+      }
+      li + li {
+        margin-top: 0.3em;
+      }
+      strong {
+        font-weight: 650;
+      }
+      .wrap {
+        width: min(1160px, 100% - 40px);
+        margin-inline: auto;
+      }
+      .skip {
+        position: absolute;
+        left: -9999px;
+        top: 8px;
+        z-index: 100;
+        background: var(--surface);
+        padding: 8px 12px;
+        border-radius: 8px;
+      }
+      .skip:focus {
+        left: 12px;
+      }
+
+      /* Sticky navigation */
+      .topnav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        height: var(--nav-h);
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: saturate(1.4) blur(12px);
+        -webkit-backdrop-filter: saturate(1.4) blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topnav .wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 100%;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--ink);
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        flex: none;
+      }
+      .brand-mark {
+        width: 26px;
+        height: 26px;
+        flex: none;
+      }
+      .topnav nav {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+        mask-image: linear-gradient(90deg, #000 92%, transparent);
+        -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+      }
+      .topnav nav::-webkit-scrollbar {
+        display: none;
+      }
+      .topnav ul {
+        display: flex;
+        gap: 2px;
+        list-style: none;
+        margin: 0;
+        padding: 0 24px 0 0;
+        white-space: nowrap;
+      }
+      .topnav li + li {
+        margin: 0;
+      }
+      .topnav nav a {
+        display: block;
+        padding: 7px 10px;
+        border-radius: 999px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 550;
+      }
+      .topnav nav a:hover {
+        color: var(--ink);
+        background: var(--surface-2);
+      }
+      .topnav nav a.active {
+        color: var(--primary-text);
+        background: var(--primary-soft);
+      }
+      .mode {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        border: 1px solid var(--line-2);
+        background: var(--surface);
+        color: var(--ink-2);
+        cursor: pointer;
+        padding: 0;
+      }
+      .mode:hover {
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      .mode .moon {
+        display: none;
+      }
+      :root[data-mode='dark'] .mode .sun {
+        display: none;
+      }
+      :root[data-mode='dark'] .mode .moon {
+        display: block;
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line);
+        background:
+          radial-gradient(
+            1100px 480px at 88% -12%,
+            color-mix(in srgb, var(--primary) 16%, transparent),
+            transparent 62%
+          ),
+          radial-gradient(
+            700px 380px at -8% 115%,
+            color-mix(in srgb, var(--brass) 22%, transparent),
+            transparent 60%
+          );
+      }
+      .hero .wrap {
+        padding: 68px 0 52px;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--primary-text);
+      }
+      .eyebrow::before {
+        content: '';
+        width: 22px;
+        height: 2px;
+        background: var(--brass);
+        flex: none;
+      }
+      .hero h1 {
+        font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.85rem);
+        letter-spacing: -0.02em;
+        margin: 14px 0 18px;
+        max-width: 23ch;
+        text-wrap: balance;
+      }
+      .hero h1 em {
+        font-style: italic;
+        color: var(--primary-text);
+      }
+      .lede {
+        font-size: clamp(1.06rem, 1rem + 0.4vw, 1.26rem);
+        color: var(--ink-2);
+        max-width: 66ch;
+      }
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 10px;
+        margin-top: 22px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 5px 11px;
+        border: 1px solid var(--line-2);
+        border-radius: 999px;
+        font-size: 0.84rem;
+        color: var(--ink-2);
+        background: var(--surface);
+      }
+      .pill b {
+        font-weight: 650;
+        color: var(--ink);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 38px;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 16px 14px;
+        box-shadow: var(--shadow);
+      }
+      .stat .n {
+        font-family: var(--serif);
+        font-size: 2.05rem;
+        line-height: 1;
+        font-weight: 600;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .stat .l {
+        font-size: 0.83rem;
+        color: var(--muted);
+        margin-top: 6px;
+        line-height: 1.35;
+      }
+      @media (max-width: 980px) {
+        .stats {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 520px) {
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .hero .wrap {
+          padding: 42px 0 38px;
+        }
+        .pill {
+          border-radius: 14px;
+        }
+      }
+      .notice {
+        margin-top: 22px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      /* Sections */
+      section.block {
+        padding: 72px 0 24px;
+      }
+      section.block + section.block {
+        border-top: 1px solid var(--line);
+      }
+      .sec-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        margin-bottom: 28px;
+        max-width: 80ch;
+      }
+      .sec-num {
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        color: var(--primary-text);
+        letter-spacing: 0.08em;
+      }
+      .sec-head p {
+        color: var(--ink-2);
+        font-size: 1.05rem;
+        margin: 6px 0 0;
+      }
+      .sub {
+        margin: 44px 0 16px;
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .sub p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .g2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .g3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .g4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      @media (max-width: 980px) {
+        .g3,
+        .g4 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 680px) {
+        .g2,
+        .g3,
+        .g4 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .card h3 {
+        margin-bottom: 8px;
+      }
+      .card p:last-child,
+      .card ul:last-child {
+        margin-bottom: 0;
+      }
+      .card.soft {
+        background: var(--surface-2);
+        box-shadow: none;
+      }
+      .card.us {
+        border-color: var(--primary);
+        box-shadow:
+          0 0 0 1px var(--primary),
+          var(--shadow);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 0.9rem;
+      }
+      .k {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+        display: block;
+      }
+      .tick {
+        list-style: none;
+        padding: 0;
+      }
+      .tick li {
+        position: relative;
+        padding-left: 22px;
+      }
+      .tick li::before {
+        content: '';
+        position: absolute;
+        left: 2px;
+        top: 0.55em;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: var(--primary);
+      }
+      .tick.neutral li::before {
+        background: var(--line-2);
+      }
+
+      /* Figures */
+      figure {
+        margin: 0;
+      }
+      .fig {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .fig-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .fig-scroll svg {
+        display: block;
+        width: 100%;
+        min-width: 900px;
+        height: auto;
+      }
+      .fig figcaption {
+        padding: 12px 20px 16px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.9rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .scroll-hint {
+        display: none;
+        font-weight: 600;
+        color: var(--primary-text);
+      }
+      @media (max-width: 920px) {
+        .scroll-hint {
+          display: inline;
+        }
+      }
+
+      /* Diagram styling (page colours, so it follows light and dark mode) */
+      .arch .band {
+        fill: var(--surface-2);
+      }
+      .arch .band-label {
+        fill: var(--muted);
+        font: 700 11px var(--sans);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .arch .box {
+        fill: var(--surface);
+        stroke: var(--line-2);
+        stroke-width: 1.2;
+      }
+      .arch .box.pri {
+        stroke: var(--primary);
+        stroke-width: 2;
+      }
+      .arch .box.info {
+        stroke: var(--info);
+      }
+      .arch .box.ok {
+        stroke: var(--success);
+      }
+      .arch .box.warn {
+        stroke: var(--warning);
+      }
+      .arch .box.svc {
+        fill: var(--surface-3);
+        stroke: var(--line-2);
+      }
+      .arch .box.dash {
+        stroke-dasharray: 6 5;
+      }
+      .arch .chip {
+        fill: var(--primary-soft);
+        stroke: none;
+      }
+      .arch .chip.n {
+        fill: var(--surface-2);
+        stroke: var(--line);
+      }
+      .arch .chip.step {
+        fill: var(--success-soft);
+      }
+      .arch .chip.av {
+        fill: var(--warning-soft);
+      }
+      .arch .chip.doc {
+        fill: var(--info-soft);
+      }
+      .arch .t1 {
+        fill: var(--ink);
+        font: 650 14.5px var(--sans);
+      }
+      .arch .t2 {
+        fill: var(--ink-2);
+        font: 500 12.5px var(--sans);
+      }
+      .arch .t3 {
+        fill: var(--muted);
+        font: 500 11.5px var(--sans);
+      }
+      .arch .tm {
+        fill: var(--ink);
+        font: 600 12px var(--mono);
+      }
+      .arch .tl {
+        fill: var(--muted);
+        font: 600 11px var(--sans);
+      }
+      .arch .wire {
+        stroke: var(--muted);
+        stroke-width: 1.5;
+        fill: none;
+      }
+      .arch .wire.pri {
+        stroke: var(--primary-text);
+      }
+      .arch .wire.dash {
+        stroke-dasharray: 5 5;
+      }
+      .arch .head {
+        fill: var(--muted);
+      }
+      .arch .head.pri {
+        fill: var(--primary-text);
+      }
+      .arch .lbl-bg {
+        fill: var(--surface-2);
+      }
+
+      /* Stacks */
+      .stacks {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        counter-reset: st;
+      }
+      @media (max-width: 1000px) {
+        .stacks {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 600px) {
+        .stacks {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .stack {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 16px 14px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .stack::before {
+        counter-increment: st;
+        content: counter(st);
+        position: absolute;
+        right: 14px;
+        top: 12px;
+        font: 600 0.78rem var(--mono);
+        color: var(--muted);
+      }
+      .stack h4 {
+        font-family: var(--mono);
+        font-size: 0.88rem;
+        margin-bottom: 4px;
+        overflow-wrap: anywhere;
+      }
+      .stack .state {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .stack .state.stateful {
+        background: var(--primary-soft);
+        color: var(--primary-text);
+      }
+      .stack .state.new {
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
+      .stack ul {
+        font-size: 0.87rem;
+        color: var(--ink-2);
+        margin: 0;
+        padding-left: 1.1em;
+      }
+      .stack .dep {
+        margin-top: 10px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      /* Decisions */
+      .adr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      .adr-group {
+        padding: 10px 20px;
+        background: var(--surface-2);
+        border-top: 1px solid var(--line);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .adr-group:first-child {
+        border-top: 0;
+      }
+      .adr-row {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 18px;
+        padding: 15px 20px;
+        border-top: 1px solid var(--line);
+      }
+      .adr-row h3 {
+        font-size: 1.04rem;
+      }
+      .adr-row p {
+        margin: 0;
+        color: var(--ink-2);
+        font-size: 0.94rem;
+      }
+      .adr-links {
+        margin-top: 6px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .adr-links a {
+        font: 600 0.78rem var(--mono);
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--primary-soft);
+        text-decoration: none;
+      }
+      .adr-links a:hover {
+        text-decoration: underline;
+      }
+      @media (max-width: 720px) {
+        .adr-row {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 6px;
+        }
+      }
+
+      /* Personas */
+      .persona {
+        border-top: 4px solid var(--primary);
+      }
+      .persona.pub {
+        border-top-color: var(--info);
+      }
+      .persona.har {
+        border-top-color: var(--success);
+      }
+      .persona.dev {
+        border-top-color: var(--warning);
+      }
+      .persona .who {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .persona .ico {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--primary-soft);
+        color: var(--primary-text);
+        flex: none;
+      }
+      .persona.pub .ico {
+        background: var(--info-soft);
+        color: var(--info);
+      }
+      .persona.har .ico {
+        background: var(--success-soft);
+        color: var(--success);
+      }
+      .persona.dev .ico {
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
+      .persona ul {
+        font-size: 0.92rem;
+      }
+
+      /* Change log */
+      .slices {
+        display: grid;
+        gap: 14px;
+      }
+      .slice {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 18px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        box-shadow: var(--shadow);
+      }
+      .slice .id {
+        font-family: var(--serif);
+        font-size: 1.6rem;
+        line-height: 1;
+        font-weight: 600;
+        color: var(--primary-text);
+      }
+      .slice .id small {
+        display: block;
+        font-family: var(--sans);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .slice h3 {
+        font-size: 1.13rem;
+        margin-bottom: 6px;
+      }
+      .slice p {
+        margin: 0 0 0.6em;
+        color: var(--ink-2);
+      }
+      .slice .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.74rem;
+        font-weight: 650;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--ink-2);
+        border: 1px solid var(--line);
+      }
+      .tag.cur {
+        background: var(--primary-soft);
+        color: var(--primary-text);
+        border-color: transparent;
+      }
+      .tag.pub {
+        background: var(--info-soft);
+        color: var(--info);
+        border-color: transparent;
+      }
+      .tag.har {
+        background: var(--success-soft);
+        color: var(--success);
+        border-color: transparent;
+      }
+      .tag.dev {
+        background: var(--warning-soft);
+        color: var(--warning);
+        border-color: transparent;
+      }
+      .api {
+        font: 500 0.8rem var(--mono);
+        color: var(--ink-2);
+        background: var(--code-bg);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-top: 8px;
+        overflow-wrap: anywhere;
+      }
+      .stream {
+        margin: 34px 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .stream h3 {
+        font-size: 1.05rem;
+        font-family: var(--sans);
+        font-weight: 700;
+      }
+      .stream .date {
+        font: 600 0.78rem var(--mono);
+        color: var(--muted);
+      }
+      .stream::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+      @media (max-width: 600px) {
+        .slice {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 6px;
+          padding: 16px 18px;
+        }
+        .slice .id small {
+          display: inline;
+          margin: 0 0 0 8px;
+        }
+      }
+
+      /* Pipelines (HTML so they wrap on narrow screens) */
+      .pipe {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: stretch;
+      }
+      .pipe > li {
+        margin: 0;
+        flex: 1 1 140px;
+        min-width: 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        box-shadow: var(--shadow);
+      }
+      .pipe > li b {
+        display: block;
+        font-size: 0.94rem;
+      }
+      .pipe > li span {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.4;
+        margin-top: 3px;
+      }
+      .pipe > li .n {
+        font: 700 0.72rem var(--mono);
+        color: var(--primary-text);
+        letter-spacing: 0.06em;
+      }
+      .pipe.steps > li {
+        background: var(--surface-2);
+        border-color: transparent;
+        box-shadow: none;
+        flex-basis: 110px;
+      }
+      .flows {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+      @media (max-width: 980px) {
+        .flows {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .flow {
+        border: 1.5px dashed var(--success);
+        border-radius: 14px;
+        padding: 14px 16px;
+        min-width: 0;
+      }
+      .flow.av {
+        border-color: var(--warning);
+      }
+      .flow.doc {
+        border-color: var(--info);
+      }
+      .flow h4 {
+        margin-bottom: 8px;
+      }
+      .flow ol {
+        margin: 0;
+        padding-left: 1.3em;
+        font-size: 0.9rem;
+        color: var(--ink-2);
+      }
+      .flow ol li::marker {
+        font: 700 0.8rem var(--mono);
+        color: var(--muted);
+      }
+
+      /* Tables */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.92rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 11px 14px;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+      }
+      thead th {
+        border-top: 0;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: var(--surface-2);
+        font-weight: 700;
+      }
+      tbody th {
+        font-weight: 650;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      tbody tr:hover > * {
+        background: color-mix(in srgb, var(--primary-soft) 55%, transparent);
+      }
+      tfoot td {
+        font-weight: 700;
+        border-top: 2px solid var(--line-2);
+      }
+      caption {
+        caption-side: top;
+        text-align: left;
+        padding: 12px 14px 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .wide-table {
+        min-width: 760px;
+      }
+
+      /* Tests */
+      .tests {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .tests {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .layer {
+        display: grid;
+        grid-template-columns: 100px minmax(0, 1fr);
+        gap: 16px;
+        align-items: center;
+        padding: 16px 18px;
+        border-radius: var(--radius);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+      .layer + .layer {
+        margin-top: 10px;
+      }
+      .layer .big {
+        font-family: var(--serif);
+        font-size: 2rem;
+        font-weight: 600;
+        line-height: 1;
+        text-align: right;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .layer .big small {
+        display: block;
+        font-family: var(--sans);
+        font-size: 0.72rem;
+        color: var(--muted);
+        font-weight: 600;
+        margin-top: 4px;
+      }
+      .layer h3 {
+        font-family: var(--sans);
+        font-size: 0.97rem;
+        font-weight: 650;
+        margin-bottom: 2px;
+      }
+      .layer p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--ink-2);
+      }
+      @media (max-width: 520px) {
+        .layer {
+          grid-template-columns: 64px minmax(0, 1fr);
+          gap: 12px;
+          padding: 14px;
+        }
+        .layer .big {
+          font-size: 1.5rem;
+        }
+        section.block {
+          padding-top: 52px;
+        }
+      }
+      .bar {
+        height: 6px;
+        border-radius: 6px;
+        background: var(--surface-2);
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--primary);
+        border-radius: 6px;
+        min-width: 4px;
+      }
+
+      .callout {
+        border-left: 4px solid var(--primary);
+        background: var(--primary-soft);
+        border-radius: 0 12px 12px 0;
+        padding: 14px 18px;
+        color: var(--ink);
+      }
+      .callout.red {
+        border-left-color: var(--danger);
+        background: var(--danger-soft);
+      }
+      .callout.amber {
+        border-left-color: var(--warning);
+        background: var(--warning-soft);
+      }
+      .callout p:last-child {
+        margin: 0;
+      }
+
+      /* Limits */
+      .limit {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 14px;
+      }
+      .limit .ico {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: var(--danger-soft);
+        color: var(--danger);
+        font: 700 0.92rem var(--mono);
+      }
+      .limit h3 {
+        font-size: 1.06rem;
+        margin-bottom: 4px;
+      }
+      .limit p {
+        font-size: 0.93rem;
+        color: var(--ink-2);
+      }
+      .limit .fix {
+        font-size: 0.86rem;
+        color: var(--muted);
+        margin: 0;
+      }
+      .limit .fix b {
+        color: var(--ink-2);
+      }
+
+      /* Roadmap */
+      .road {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+      @media (max-width: 1000px) {
+        .road {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 600px) {
+        .road {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .road .card {
+        display: flex;
+        flex-direction: column;
+      }
+      .road .id {
+        font: 700 0.82rem var(--mono);
+        color: var(--primary-text);
+      }
+      .road h3 {
+        font-size: 1.08rem;
+        margin: 4px 0 8px;
+      }
+      .road p {
+        font-size: 0.91rem;
+        color: var(--ink-2);
+      }
+      .road .done {
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line-2);
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .road.stretch .card {
+        background: var(--surface-2);
+        box-shadow: none;
+      }
+      .status {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 1px 8px;
+        border-radius: 999px;
+        margin-left: 6px;
+        vertical-align: 2px;
+        background: var(--success-soft);
+        color: var(--success);
+      }
+      .status.open {
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
+      .options {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+      @media (max-width: 1000px) {
+        .options {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 600px) {
+        .options {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .option {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        min-width: 0;
+      }
+      .option .letter {
+        font: 700 0.8rem var(--mono);
+        color: var(--primary-text);
+      }
+      .option h4 {
+        margin: 2px 0 6px;
+      }
+      .option p {
+        font-size: 0.87rem;
+        color: var(--ink-2);
+        margin: 0 0 0.5em;
+      }
+      .option p:last-child {
+        margin: 0;
+      }
+      .ask {
+        counter-reset: q;
+        list-style: none;
+        padding: 0;
+        display: grid;
+        gap: 12px;
+      }
+      .ask li {
+        counter-increment: q;
+        position: relative;
+        padding: 16px 18px 16px 58px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin: 0;
+        box-shadow: var(--shadow);
+      }
+      .ask li::before {
+        content: counter(q);
+        position: absolute;
+        left: 16px;
+        top: 14px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font: 700 0.85rem var(--sans);
+      }
+      .ask b {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .ask span {
+        color: var(--ink-2);
+        font-size: 0.93rem;
+      }
+
+      /* Demo */
+      .links td:first-child {
+        white-space: nowrap;
+        font-weight: 600;
+      }
+      .links a {
+        overflow-wrap: anywhere;
+      }
+
+      footer {
+        margin-top: 64px;
+        padding: 36px 0 56px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      footer .wrap {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      footer ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      footer li + li {
+        margin: 0;
+      }
+
+      @media print {
+        .topnav {
+          position: static;
+        }
+        .mode {
+          display: none;
+        }
+        .fig-scroll svg {
+          min-width: 0;
+        }
+        section.block {
+          break-inside: avoid-page;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="topnav">
+      <div class="wrap">
+        <a class="brand" href="#top" aria-label="Cloud Digital Library overview, back to top"
+          ><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="6" fill="#0f141a" />
+            <path d="M8 8h6v16H8zM18 8h6v16h-6z" fill="#cfb87c" /></svg
+          >CDL</a
+        >
+        <nav aria-label="Sections">
+          <ul>
+            <li><a href="#what">What it is</a></li>
+            <li><a href="#changes">What’s new</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#decisions">Decisions</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#apis">APIs</a></li>
+            <li><a href="#quality">Quality</a></li>
+            <li><a href="#security">Security</a></li>
+            <li><a href="#demo">Demo</a></li>
+            <li><a href="#limits">Limits</a></li>
+            <li><a href="#next">Next steps</a></li>
+          </ul>
+        </nav>
+        <button class="mode" type="button" id="mode" aria-label="Switch to dark mode">
+          <svg
+            class="sun"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+            />
+          </svg>
+          <svg
+            class="moon"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="hero" id="top">
+        <div class="wrap">
+          <span class="eyebrow">Cloud Digital Library · overview, October 2026</span>
+          <h1>Images, books, film and sound, on a <em>serverless</em> library core</h1>
+          <p class="lede">
+            Curators ingest masters and MODS records in batches, then describe, arrange and publish
+            them in a staff app. Visitors search and read them on a public site, and any IIIF viewer
+            or harvester can reuse them. It is open source (MIT) and institution-neutral, was first
+            built as a CU Boulder pilot, and runs on AWS managed services that cost close to nothing
+            while idle.
+          </p>
+          <div class="hero-meta">
+            <span class="pill"
+              ><b>Built:</b> S0–S9 · staff UI U0–U8 · public site P0–P4 + B1 · S16a–e, S16h</span
+            >
+            <span class="pill"><b>Next:</b> S10 OAI-PMH → S13 hand-off</span>
+            <span class="pill"><b>State of</b> <code>main</code> at 6be3bab, 11 Oct 2026</span>
+          </div>
+          <div class="stats" role="list">
+            <div class="stat" role="listitem">
+              <div class="n">7</div>
+              <div class="l">CDK stacks per stage, one TypeScript app</div>
+            </div>
+            <div class="stat" role="listitem">
+              <div class="n">44</div>
+              <div class="l">API operations: 37 staff, 7 public, plus IIIF Image 2.1 / 3.0</div>
+            </div>
+            <div class="stat" role="listitem">
+              <div class="n">19</div>
+              <div class="l">application Lambda functions, arm64 Node.js 24, no Docker</div>
+            </div>
+            <div class="stat" role="listitem">
+              <div class="n">1,522</div>
+              <div class="l">unit, component and CDK tests; 1,519 pass, 3 skipped</div>
+            </div>
+            <div class="stat" role="listitem">
+              <div class="n">128</div>
+              <div class="l">integration and browser tests against a deployed stage</div>
+            </div>
+            <div class="stat" role="listitem">
+              <div class="n">37</div>
+              <div class="l">architecture decision records</div>
+            </div>
+          </div>
+          <p class="notice">
+            This page supersedes the
+            <a href="index.html">S0–S9 overview of 9 October</a>, which stays as it was.
+          </p>
+        </div>
+      </div>
+
+      <!-- 1. WHAT IT IS -->
+      <section class="block" id="what" aria-labelledby="what-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">01 · What it is</span>
+            <h2 id="what-h">A digital library any institution can deploy to its own AWS account</h2>
+            <p>
+              CDL is a system of record for digital collections: works and collections described in
+              a MODS profile, files with verified checksums, IIIF images and manifests, video and
+              audio streams, PDF pages with their text, and keyword search with facets. It is
+              <strong>API-first</strong>, with two committed OpenAPI 3.1 documents. Two apps sit on
+              top of it: a staff app for curators and a standalone public site, both themed per
+              institution from one JSON file.
+            </p>
+          </div>
+
+          <div class="grid g3">
+            <div class="card">
+              <span class="k">Open and neutral</span>
+              <h3>Cloud Digital Library</h3>
+              <ul class="tick small">
+                <li>
+                  MIT licensed; vendored Apache-2.0 code keeps its own licence, with credits in
+                  <code>NOTICE</code>
+                </li>
+                <li>
+                  Renamed from “CU Digital Library” on 9 October (<a
+                    href="../adr/0029-rename-to-cloud-digital-library.md"
+                    >ADR 0029</a
+                  >): stacks <code>Cdl-&lt;stage&gt;-*</code>, packages <code>@cdl/*</code>
+                </li>
+                <li>
+                  An institution edits <code>infra/deployment.json</code> (account, region,
+                  profile), not the code. CU Boulder remains in history, credits and sample data
+                </li>
+              </ul>
+            </div>
+            <div class="card">
+              <span class="k">Who uses it</span>
+              <h3>Four audiences, one record</h3>
+              <ul class="tick small">
+                <li><strong>Curators</strong> ingest, describe, arrange, publish and export</li>
+                <li>
+                  <strong>Visitors</strong> search, read, watch, listen, download and cite on the
+                  public site
+                </li>
+                <li>
+                  <strong>Harvesters and viewers</strong> take IIIF Image and Presentation 3, plus
+                  an open JSON API
+                </li>
+                <li>
+                  <strong>Developers</strong> get typed OpenAPI clients and one local
+                  <code>verify</code> command
+                </li>
+              </ul>
+            </div>
+            <div class="card us">
+              <span class="k" style="color: var(--primary-text)">How it runs</span>
+              <h3>No always-on server</h3>
+              <ul class="tick small">
+                <li>
+                  Lambda, Step Functions, S3, CloudFront, MediaConvert, Textract and Aurora
+                  Serverless v2, which pauses at 0 ACU
+                </li>
+                <li>
+                  Idles at about <strong>$2–3 per stage per month</strong> (build-plan estimate); no
+                  NAT, no OpenSearch, no containers
+                </li>
+                <li>
+                  Pay per use: video about $0.0375 per source minute at 1080p, page OCR about $1.50
+                  per 1,000 pages (ADRs 0033, 0036)
+                </li>
+              </ul>
+            </div>
+          </div>
+          <p class="small muted" style="margin-top: 16px">
+            Its workflow (ingest sheets, “validate against reality first”, per-file action states,
+            MODS-shaped metadata) follows Northwestern’s open-source Meadow, from which CDL copies
+            only package-declared MIT and Apache-2.0 code (<a
+              href="../adr/0006-reuse-of-nul-code.md"
+              >ADR 0006</a
+            >).
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. WHAT'S NEW -->
+      <section class="block" id="changes" aria-labelledby="chg-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">02 · What’s new since the S0–S9 overview</span>
+            <h2 id="chg-h">Three days, 46 commits: a new name, two apps and every kind of media</h2>
+            <p>
+              The first overview described <code>main</code> at e7a1fd5 on 9 October. Since then the
+              project was renamed, got a demo stage, a rebuilt staff app, a public site and four new
+              media types. Each item below is on <code>main</code>, with its tests and, where it
+              decides something, an ADR.
+            </p>
+          </div>
+
+          <div class="stream">
+            <h3>Name, demo and staff app</h3>
+            <span class="date">9 Oct</span>
+          </div>
+          <div class="slices">
+            <article class="slice">
+              <div class="id">CDL<small>Rename</small></div>
+              <div>
+                <h3>Cloud Digital Library, institution-neutral</h3>
+                <p>
+                  One naming table for prose, packages, stacks, physical names, environment
+                  variables, database identifiers and storage keys. Institution values moved to
+                  <code>infra/deployment.json</code>, read by the stage config and every script; the
+                  account guard refuses any other account.
+                </p>
+                <div class="meta">
+                  <span class="tag dev">developers</span><span class="tag">ADR 0029</span>
+                </div>
+              </div>
+            </article>
+            <article class="slice">
+              <div class="id">Demo<small>Stage</small></div>
+              <div>
+                <h3>The demo stage, seed tooling and a presenter’s guide</h3>
+                <p>
+                  <code
+                    >npm run demo -- users | fetch | seed | media | token | wake | reset |
+                    ui-batch</code
+                  >
+                  seeds 21 public-domain Library of Congress works (35 files) in four collections, a
+                  live batch with one deliberate EDTF error, and a 1912 Roosevelt film and cylinder
+                  recording. <code>reset</code> restores the seeded state after a demo.
+                  <a href="../demo/DEMO-GUIDE.md"><code>docs/demo/DEMO-GUIDE.md</code></a> is a
+                  20–30 minute script with a checklist and the limits to mention.
+                </p>
+                <div class="meta">
+                  <span class="tag cur">curators</span><span class="tag pub">public</span>
+                </div>
+              </div>
+            </article>
+            <article class="slice">
+              <div class="id">U0–U8<small>Staff UI</small></div>
+              <div>
+                <h3>The staff app rebuilt on shadcn/ui, Base UI and Tailwind v4</h3>
+                <p>
+                  The “Reading Room” design: warm paper neutrals, a petrol primary, Source Serif and
+                  Inter, light and dark modes. Screens moved off Cloudscape one slice at a time,
+                  then Cloudscape was removed (U8): a dashboard home, works with thumbnails and a
+                  table/grid view, the work editor’s five tabs, drag-and-drop structure, a history
+                  timeline with a field-by-field diff, collections, batches with file and folder
+                  drop zones, exports and imports. A deployment’s <code>/theme.json</code> sets its
+                  name, logo, colours, radius and fonts, validated for contrast in
+                  <code>verify</code>.
+                </p>
+                <div class="meta">
+                  <span class="tag cur">curators</span><span class="tag dev">developers</span
+                  ><span class="tag">ADR 0030</span>
+                </div>
+                <div class="api">
+                  GET /dashboard · <a href="../theming/THEME-GUIDE.md">THEME-GUIDE.md</a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="stream">
+            <h3>Search and the public site</h3>
+            <span class="date">9–10 Oct</span>
+          </div>
+          <div class="slices">
+            <article class="slice">
+              <div class="id">Facets<small>Works</small></div>
+              <div>
+                <h3>Staff facets, collection summaries and search as you type</h3>
+                <p>
+                  The staff works list gained facet counts for visibility, published, decade,
+                  collection and genre. Collection cards carry a work count and thumbnails. In both
+                  APIs the last word of a query now matches as a prefix, so “wond” finds
+                  <em>The Wonderful Wizard of Oz</em> (migration 0008 indexes text both stemmed and
+                  as written).
+                </p>
+                <div class="meta">
+                  <span class="tag cur">curators</span><span class="tag pub">public</span
+                  ><span class="tag">ADR 0021</span>
+                </div>
+                <div class="api">
+                  GET
+                  /works?facets=true&amp;f.visibility&amp;f.published&amp;f.year&amp;f.collection&amp;f.genre
+                </div>
+              </div>
+            </article>
+            <article class="slice">
+              <div class="id">B1<small>Public API</small></div>
+              <div>
+                <h3>What a public site needs from the API</h3>
+                <p>
+                  Date, reverse-date and recently-added sorts; creators, genres and highlighted
+                  snippets on every hit; thumbnails on collections; a <code>featured</code> filter;
+                  collections looked up by slug as well as id.
+                </p>
+                <div class="meta"><span class="tag pub">public</span></div>
+                <div class="api">
+                  GET /search?sort=relevance|title|date|-date|recent · GET
+                  /collections?featured=true · GET /collections/{id or slug}
+                </div>
+              </div>
+            </article>
+            <article class="slice">
+              <div class="id">P0–P4<small>Public site</small></div>
+              <div>
+                <h3>A standalone public site in its own stack</h3>
+                <p>
+                  <code>packages/public-ui</code> depends on npm packages only (a lint boundary and
+                  a “pull-out” test that builds it outside the repository prove it). Home with
+                  featured collections, decades, subjects and recent additions; search with facets,
+                  chips, sorts and grid or list; collection pages; a work reader on OpenSeadragon
+                  with spreads, a page strip and full screen; downloads, citations and “open in”
+                  links for IIIF viewers. <code>Cdl-&lt;stage&gt;-PublicSite</code> is a bucket and
+                  a CloudFront distribution that meet the rest only at the Public API’s URL.
+                </p>
+                <div class="meta">
+                  <span class="tag pub">public</span><span class="tag dev">developers</span
+                  ><span class="tag">ADR 0031</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="stream">
+            <h3>S16 · more media</h3>
+            <span class="date">11 Oct</span>
+          </div>
+          <div class="slices">
+            <article class="slice">
+              <div class="id">S16a<small>Foundation</small></div>
+              <div>
+                <h3>Media kinds, a media bucket and <code>/media/*</code> delivery</h3>
+                <p>
+                  Finalize records each file set’s media kind; migration 0009 adds running times,
+                  page counts, probe facts and <code>file_set_derivatives</code> (pages, streams,
+                  captions, download copies). A new media bucket is served at
+                  <code>/media/*</code> with a year’s cache and open CORS. Images gained WebP, GIF
+                  and AVIF. Which work types a stage ingests is one list,
+                  <code>CDL_INGESTIBLE_WORK_TYPES</code>.
+                </p>
+                <div class="meta">
+                  <span class="tag cur">curators</span><span class="tag">ADR 0032</span>
+                </div>
+              </div>
+            </article>
+            <article class="slice">
+              <div class="id">S16b<small>AV ingest</small></div>
+              <div>
+                <h3>Video and audio through MediaConvert</h3>
+                <p>
+                  MediaConvert <code>Probe</code> records the facts and builds the job in code; a
+                  <code>createJob.sync</code> task transcodes to an HLS ladder (1080p, 720p, 480p
+                  H.264 with AAC; or AAC 128 and 64 kbit/s for audio) and frame captures, under a
+                  stage role. The poster is the frame nearest a tenth of the running time. Sidecar
+                  WebVTT captions come from the sheet’s <code>captions</code> columns.
+                </p>
+                <div class="meta">
+                  <span class="tag cur">curators</span><span class="tag">ADR 0033</span>
+                </div>
+              </div>
+            </article>
+            <article class="slice">
+              <div class="id">S16c<small>AV players</small></div>
+              <div>
+                <h3>AV canvases and players on both sites</h3>
+                <p>
+                  Manifests gain Video and Sound canvases with a duration, the HLS stream, the
+                  poster as thumbnail and <code>placeholderCanvas</code>, and WebVTT caption pages.
+                  Both apps play in the browser’s own <code>&lt;video&gt;</code>, loading hls.js’s
+                  light build only where HLS is not native. Tested in Chrome (native and hls.js) and
+                  WebKit.
+                </p>
+                <div class="meta">
+                  <span class="tag pub">public</span><span class="tag har">harvesters</span
+                  ><span class="tag">ADR 0035</span>
+                </div>
+              </div>
+            </article>
+            <article class="slice">
+              <div class="id">S16d<small>PDF pages</small></div>
+              <div>
+                <h3>PDFs become pages in the image pipeline</h3>
+                <p>
+                  PDFium (WebAssembly) splits a document work’s PDF; a nested Distributed Map
+                  renders one page per invocation at 300 DPI into its own pyramid, and page 1 is the
+                  cover. Pages are image canvases labelled from the PDF; documents read as paged;
+                  both sites offer “Download PDF”.
+                </p>
+                <div class="meta">
+                  <span class="tag cur">curators</span><span class="tag pub">public</span
+                  ><span class="tag">ADR 0034</span>
+                </div>
+              </div>
+            </article>
+            <article class="slice">
+              <div class="id">S16e<small>Page text</small></div>
+              <div>
+                <h3>Text for every page, with word boxes</h3>
+                <p>
+                  The page step keeps a usable PDF text layer, or has Textract
+                  <code>DetectDocumentText</code> read the rendered page. Words are stored in canvas
+                  pixels with confidence in <code>page_texts</code> (migration 0010), the raw
+                  response kept privately for re-processing. The staff viewer shows a Page text
+                  panel. A live 1,000-page scanned book took about 5.5 minutes and $1.71.
+                </p>
+                <div class="meta">
+                  <span class="tag cur">curators</span><span class="tag dev">developers</span
+                  ><span class="tag">ADR 0036</span>
+                </div>
+                <div class="api">GET /works/{id}/file-sets/{fileSetId}/pages/{seq}/text</div>
+              </div>
+            </article>
+            <article class="slice">
+              <div class="id">S16h<small>Formats</small></div>
+              <div>
+                <h3>JPEG 2000 and multi-page TIFF</h3>
+                <p>
+                  OpenJPEG (WebAssembly) decodes JP2, JPX and codestreams at the resolution level
+                  the pyramid and a 1.25 GiB heap allow. Multi-page TIFFs are counted from their
+                  directories with ranged reads and paged like PDFs. The validator names refused
+                  formats (HEIC, camera raw, JPEG XL, JPM, BMP, PSD, SVG) and says what to do.
+                </p>
+                <div class="meta">
+                  <span class="tag cur">curators</span><span class="tag">ADR 0037</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="sub">
+            <h3>Built before, in slices S0–S9</h3>
+            <p>Unchanged in substance; see the <a href="index.html">first overview</a>.</p>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Slices S0 to S9">
+            <table class="wide-table">
+              <thead>
+                <tr>
+                  <th scope="col">Slice</th>
+                  <th scope="col">What it built</th>
+                  <th scope="col">ADRs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">S0</th>
+                  <td>Toolchain, <code>verify</code>, account guard, Foundation and Ops stacks</td>
+                  <td>0001–0009</td>
+                </tr>
+                <tr>
+                  <th scope="row">S1</th>
+                  <td>Aurora PostgreSQL Serverless v2, migrations by CDK Trigger, PGlite tests</td>
+                  <td>0017, 0018</td>
+                </tr>
+                <tr>
+                  <th scope="row">S2</th>
+                  <td>MODS profile in zod, EDTF, CSV mapping, MODS 3.8 serializer and parser</td>
+                  <td>0010–0013</td>
+                </tr>
+                <tr>
+                  <th scope="row">S3</th>
+                  <td>Stage buckets, IIIF Image service behind CloudFront OAC</td>
+                  <td>0014–0016</td>
+                </tr>
+                <tr>
+                  <th scope="row">S4</th>
+                  <td>Admin API with Cognito JWT, If-Match, revisions, outbox events</td>
+                  <td>0019, 0020</td>
+                </tr>
+                <tr>
+                  <th scope="row">S5a / S5b</th>
+                  <td>Batches, presigned uploads, the validator; the IngestBatch workflow</td>
+                  <td>0023, 0025, 0026</td>
+                </tr>
+                <tr>
+                  <th scope="row">S6</th>
+                  <td>Public API: ranked search, facets, keyset cursors, reads</td>
+                  <td>0004, 0021</td>
+                </tr>
+                <tr>
+                  <th scope="row">S7</th>
+                  <td>IIIF Presentation 3 manifests and collections</td>
+                  <td>0022</td>
+                </tr>
+                <tr>
+                  <th scope="row">S8</th>
+                  <td>Staff UI v1, PKCE sign-in on the same origin</td>
+                  <td>0024</td>
+                </tr>
+                <tr>
+                  <th scope="row">S9</th>
+                  <td>Batch screens, CSV and MODS exports, all-or-nothing CSV re-import</td>
+                  <td>0027, 0028</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ARCHITECTURE -->
+      <section class="block" id="architecture" aria-labelledby="arch-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">03 · Architecture</span>
+            <h2 id="arch-h">Two CloudFront edges, small functions, one database</h2>
+            <p>
+              Each stage (<code>dev-&lt;name&gt;</code>, <code>test</code>, <code>demo</code>) is
+              the same stacks in the account and region named in
+              <code>infra/deployment.json</code> (today a shared sandbox in us-east-1). Browsers
+              only talk to CloudFront. Lambdas run outside the VPC and reach Aurora over the RDS
+              Data API, so there is no NAT gateway and no database connection to manage.
+            </p>
+          </div>
+
+          <figure class="fig">
+            <div
+              class="fig-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Architecture diagram, scrolls horizontally on narrow screens"
+            >
+              <svg
+                class="arch"
+                viewBox="0 0 1160 1044"
+                role="img"
+                aria-labelledby="arch-title arch-desc"
+              >
+                <title id="arch-title">CDL architecture per stage</title>
+                <desc id="arch-desc">
+                  Visitors load the public site from its own CloudFront distribution and fetch data
+                  from the stage's Edge distribution. Curators, IIIF viewers and harvesters use the
+                  Edge distribution, whose behaviours route the root path to the staff UI bucket,
+                  /api/v1 and /api/v1/iiif to the Public HTTP API, /iiif/2 and /iiif/3 to the IIIF
+                  image Lambda through origin access control, /media to the media bucket, and
+                  /api/admin to the Admin HTTP API, which Cognito protects with a JWT authorizer.
+                  The APIs read and write Aurora PostgreSQL through the Data API and S3 buckets. The
+                  Admin API invokes the ingest validator, starts the IngestBatch Step Functions
+                  workflow and queues metadata jobs. In the workflow each file is sniffed, digested,
+                  described and copied as a master, then routed by media kind: images to the pyramid
+                  step (multi-page TIFFs through page splitting), video and audio through
+                  MediaConvert probe, transcode, collect and poster steps, and PDFs through a split,
+                  a nested RenderPages map that also reads page text from the text layer or
+                  Textract, and a cover step. Finalize records each file in one transaction. An
+                  outbox table will be relayed to EventBridge in slice S11.
+                </desc>
+                <defs>
+                  <marker
+                    id="ah"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="head" d="M0,0 L10,5 L0,10 z" />
+                  </marker>
+                  <marker
+                    id="ahp"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="head pri" d="M0,0 L10,5 L0,10 z" />
+                  </marker>
+                </defs>
+
+                <!-- bands -->
+                <rect class="band" x="16" y="14" width="1128" height="100" rx="14" />
+                <rect class="band" x="16" y="130" width="1128" height="170" rx="14" />
+                <rect class="band" x="16" y="316" width="1128" height="130" rx="14" />
+                <rect class="band" x="16" y="462" width="1128" height="226" rx="14" />
+                <rect class="band" x="16" y="704" width="1128" height="324" rx="14" />
+                <text class="band-label" x="32" y="38">Clients</text>
+                <text class="band-label" x="32" y="154">Edge &amp;</text>
+                <text class="band-label" x="32" y="169">auth</text>
+                <text class="band-label" x="32" y="340">APIs</text>
+                <text class="band-label" x="32" y="486">Data</text>
+                <text class="band-label" x="32" y="728">Ingest &amp;</text>
+                <text class="band-label" x="32" y="743">jobs</text>
+
+                <!-- wires (drawn first so boxes sit on top) -->
+                <g>
+                  <!-- clients to edges -->
+                  <path class="wire" d="M242,96 V148" marker-end="url(#ah)" />
+                  <path class="wire" d="M490,96 V148" marker-end="url(#ah)" />
+                  <path class="wire" d="M738,96 V148" marker-end="url(#ah)" />
+                  <path class="wire dash" d="M987,96 V121 H850 V148" marker-end="url(#ah)" />
+                  <!-- site to edge, for data -->
+                  <path class="wire" d="M340,265 H353" marker-end="url(#ah)" />
+                  <!-- edges to origins -->
+                  <path class="wire" d="M205,280 V334" marker-end="url(#ah)" />
+                  <path class="wire" d="M380,280 V306 H262 V334" marker-end="url(#ah)" />
+                  <path class="wire" d="M470,280 V334" marker-end="url(#ah)" />
+                  <path class="wire" d="M650,280 V334" marker-end="url(#ah)" />
+                  <path class="wire" d="M748,280 V480" marker-end="url(#ah)" />
+                  <path class="wire" d="M830,280 V334" marker-end="url(#ah)" />
+                  <path class="wire pri" d="M995,280 V334" marker-end="url(#ahp)" />
+                  <!-- APIs to data -->
+                  <path class="wire" d="M380,430 V480" marker-end="url(#ah)" />
+                  <path class="wire" d="M650,430 V480" marker-end="url(#ah)" />
+                  <path class="wire" d="M830,430 V480" marker-end="url(#ah)" />
+                  <path class="wire" d="M800,430 V456 H470 V480" marker-end="url(#ah)" />
+                  <!-- Admin API starts async work -->
+                  <path class="wire pri" d="M1100,383 H1130 V796 H1102" marker-end="url(#ahp)" />
+                  <!-- async work to data -->
+                  <path class="wire" d="M215,736 V670" marker-end="url(#ah)" />
+                  <path class="wire" d="M420,736 V670" marker-end="url(#ah)" />
+                  <path class="wire" d="M720,736 V670" marker-end="url(#ah)" />
+                  <path class="wire" d="M940,736 V712 H860 V670" marker-end="url(#ah)" />
+                  <!-- outbox relay (S11) -->
+                  <path class="wire dash" d="M300,668 V678 H1000 V670" marker-end="url(#ah)" />
+                  <!-- workflow to managed services -->
+                  <path class="wire" d="M836,915 H898" marker-end="url(#ah)" />
+                  <path class="wire" d="M858,949 H898" marker-end="url(#ah)" />
+                </g>
+
+                <!-- Clients -->
+                <rect class="box info" x="130" y="40" width="225" height="56" rx="10" />
+                <text class="t1" x="146" y="63">Visitors</text>
+                <text class="t3" x="146" y="82">public site · search and read</text>
+                <rect class="box pri" x="378" y="40" width="225" height="56" rx="10" />
+                <text class="t1" x="394" y="63">Curators &amp; staff</text>
+                <text class="t3" x="394" y="82">staff UI · roles from Cognito</text>
+                <rect class="box info" x="626" y="40" width="225" height="56" rx="10" />
+                <text class="t1" x="642" y="63">IIIF viewers &amp; apps</text>
+                <text class="t3" x="642" y="82">Mirador · Theseus · Clover</text>
+                <rect class="box ok dash" x="875" y="40" width="225" height="56" rx="10" />
+                <text class="t1" x="891" y="63">Harvesters</text>
+                <text class="t3" x="891" y="82">IIIF + API today · OAI-PMH S10</text>
+
+                <!-- Public site edge -->
+                <rect class="box info" x="130" y="150" width="210" height="130" rx="12" />
+                <text class="t1" x="146" y="176">CloudFront (site)</text>
+                <text class="t3" x="146" y="194">PublicSite stack</text>
+                <rect class="chip" x="146" y="206" width="118" height="28" rx="7" />
+                <text class="tm" x="205" y="225" text-anchor="middle">/ public site</text>
+                <text class="t3" x="146" y="252">SPA routing · strict CSP</text>
+                <text class="t3" x="146" y="269">data from the Edge →</text>
+
+                <!-- Stage edge -->
+                <rect class="box" x="355" y="150" width="520" height="130" rx="12" />
+                <text class="t1" x="371" y="176">CloudFront · Edge stack</text>
+                <text class="t3" x="572" y="176">HSTS · CSP · nosniff · HTTPS only</text>
+                <rect class="chip" x="371" y="188" width="150" height="28" rx="7" />
+                <text class="tm" x="446" y="207" text-anchor="middle">/ staff UI</text>
+                <rect class="chip" x="531" y="188" width="150" height="28" rx="7" />
+                <text class="tm" x="606" y="207" text-anchor="middle">/api/v1/*</text>
+                <rect class="chip" x="691" y="188" width="150" height="28" rx="7" />
+                <text class="tm" x="766" y="207" text-anchor="middle">/api/v1/iiif/*</text>
+                <rect class="chip" x="371" y="222" width="150" height="28" rx="7" />
+                <text class="tm" x="446" y="241" text-anchor="middle">/iiif/2|3/*</text>
+                <rect class="chip" x="531" y="222" width="150" height="28" rx="7" />
+                <text class="tm" x="606" y="241" text-anchor="middle">/media/*</text>
+                <rect class="chip" x="691" y="222" width="150" height="28" rx="7" />
+                <text class="tm" x="766" y="241" text-anchor="middle">/api/admin/*</text>
+                <text class="t3" x="371" y="269">
+                  tiles &amp; media 1 year · manifests 5 min · search 60 s · admin uncached
+                </text>
+
+                <rect class="box pri" x="890" y="150" width="210" height="130" rx="12" />
+                <text class="t1" x="906" y="176">Amazon Cognito</text>
+                <text class="t2" x="906" y="197">managed login · PKCE</text>
+                <text class="t3" x="906" y="217">groups admin, editor, viewer</text>
+                <text class="t3" x="906" y="235">no self sign-up</text>
+                <text class="t3" x="906" y="253">optional TOTP · Entra ID later</text>
+                <rect class="lbl-bg" x="1000" y="298" width="92" height="16" rx="4" />
+                <text class="tl" x="1004" y="310">validates JWT</text>
+
+                <!-- APIs -->
+                <rect class="box" x="130" y="336" width="155" height="94" rx="10" />
+                <text class="t1" x="146" y="360">S3 ui + site</text>
+                <text class="t3" x="146" y="380">React 19 + Vite 8</text>
+                <text class="t3" x="146" y="397">Base UI · Tailwind 4</text>
+                <text class="t3" x="146" y="414">OAC · hashed assets</text>
+
+                <rect class="box info" x="298" y="336" width="247" height="94" rx="10" />
+                <text class="t1" x="314" y="360">Public HTTP API</text>
+                <text class="t2" x="314" y="380">public-api λ · Hono · 7 ops</text>
+                <text class="t3" x="314" y="397">anonymous · CORS open · 50 rps</text>
+                <text class="t3" x="314" y="414">search · reads · IIIF Presentation 3</text>
+
+                <rect class="box info" x="560" y="336" width="180" height="94" rx="10" />
+                <text class="t1" x="576" y="360">IIIF Image λ</text>
+                <text class="t2" x="576" y="380">serverless-iiif + sharp</text>
+                <text class="t3" x="576" y="397">Function URL, AWS_IAM</text>
+                <text class="t3" x="576" y="414">only via CloudFront OAC</text>
+
+                <rect class="box pri" x="755" y="336" width="345" height="94" rx="10" />
+                <text class="t1" x="771" y="360">Admin HTTP API</text>
+                <text class="t2" x="771" y="380">admin-api λ · Hono · 37 routes</text>
+                <text class="t3" x="771" y="397">JWT authorizer on every route + role check</text>
+                <text class="t3" x="771" y="414">If-Match / ETag · RFC 9457 · 20 rps</text>
+
+                <!-- Data -->
+                <rect class="lbl-bg" x="538" y="448" width="62" height="16" rx="4" />
+                <text class="tl" x="543" y="460">Data API</text>
+
+                <rect class="box pri" x="130" y="482" width="370" height="186" rx="12" />
+                <text class="t1" x="146" y="507">Aurora PostgreSQL 17.9 · Serverless v2</text>
+                <text class="t2" x="146" y="527">0 ACU when idle (auto-pause) · Data API only</text>
+                <text class="t3" x="146" y="545">
+                  isolated subnets, no ingress · encrypted · no NAT
+                </text>
+                <rect class="chip n" x="146" y="556" width="64" height="22" rx="6" />
+                <text class="tm" x="178" y="571" text-anchor="middle">works</text>
+                <rect class="chip n" x="216" y="556" width="80" height="22" rx="6" />
+                <text class="tm" x="256" y="571" text-anchor="middle">file_sets</text>
+                <rect class="chip n" x="302" y="556" width="96" height="22" rx="6" />
+                <text class="tm" x="350" y="571" text-anchor="middle">collections</text>
+                <rect class="chip n" x="404" y="556" width="80" height="22" rx="6" />
+                <text class="tm" x="444" y="571" text-anchor="middle">revisions</text>
+                <rect class="chip" x="146" y="582" width="194" height="22" rx="6" />
+                <text class="tm" x="243" y="597" text-anchor="middle">work_documents (FTS)</text>
+                <rect class="chip n" x="346" y="582" width="138" height="22" rx="6" />
+                <text class="tm" x="415" y="597" text-anchor="middle">file_set_steps</text>
+                <rect class="chip" x="146" y="608" width="164" height="22" rx="6" />
+                <text class="tm" x="228" y="623" text-anchor="middle">file_set_derivatives</text>
+                <rect class="chip" x="316" y="608" width="92" height="22" rx="6" />
+                <text class="tm" x="362" y="623" text-anchor="middle">page_texts</text>
+                <rect class="chip n" x="414" y="608" width="70" height="22" rx="6" />
+                <text class="tm" x="449" y="623" text-anchor="middle">outbox</text>
+                <rect class="chip n" x="146" y="634" width="118" height="22" rx="6" />
+                <text class="tm" x="205" y="649" text-anchor="middle">batches, jobs</text>
+                <text class="t3" x="276" y="649">11 migrations · CDK Trigger</text>
+
+                <rect class="box" x="515" y="482" width="370" height="186" rx="12" />
+                <text class="t1" x="531" y="507">S3 buckets</text>
+                <text class="t2" x="531" y="527">Block Public Access · TLS-only · SSE-S3</text>
+                <text class="t3" x="531" y="545">
+                  server access logs · lifecycle rules per bucket
+                </text>
+                <rect class="chip n" x="531" y="554" width="166" height="32" rx="6" />
+                <text class="tm" x="543" y="568">ingest</text>
+                <text class="t3" x="543" y="581">presigned PUT · 30 days</text>
+                <rect class="chip" x="705" y="554" width="166" height="32" rx="6" />
+                <text class="tm" x="717" y="568">media</text>
+                <text class="t3" x="717" y="581">HLS · captions · PDFs</text>
+                <rect class="chip n" x="531" y="591" width="166" height="32" rx="6" />
+                <text class="tm" x="543" y="605">masters</text>
+                <text class="t3" x="543" y="618">pairtree keys · versioned</text>
+                <rect class="chip n" x="705" y="591" width="166" height="32" rx="6" />
+                <text class="tm" x="717" y="605">derivatives</text>
+                <text class="t3" x="717" y="618">pyramids · frames · text</text>
+                <rect class="chip n" x="531" y="628" width="166" height="32" rx="6" />
+                <text class="tm" x="543" y="642">artifacts</text>
+                <text class="t3" x="543" y="655">exports · page lists</text>
+                <rect class="chip n" x="705" y="628" width="166" height="32" rx="6" />
+                <text class="tm" x="717" y="642">access-logs</text>
+                <text class="t3" x="717" y="655">every bucket’s logs</text>
+
+                <rect class="box dash" x="900" y="482" width="200" height="186" rx="12" />
+                <text class="t1" x="916" y="507">Events &amp; ops</text>
+                <text class="t2" x="916" y="527">EventBridge bus</text>
+                <text class="tm" x="916" y="545">cdl-&lt;stage&gt;</text>
+                <text class="t3" x="916" y="565">outbox relay arrives in S11</text>
+                <text class="t2" x="916" y="591">SNS alarm topic</text>
+                <text class="t3" x="916" y="609">error, DLQ, workflow alarms</text>
+                <text class="t3" x="916" y="627">$100 tag-scoped budget</text>
+                <text class="t3" x="916" y="645">dashboards in S12</text>
+                <rect class="lbl-bg" x="452" y="671" width="164" height="15" rx="4" />
+                <text class="tl" x="458" y="682">outbox → EventBridge (S11)</text>
+
+                <!-- Ingest and jobs -->
+                <rect class="box ok" x="130" y="736" width="170" height="276" rx="12" />
+                <text class="t1" x="146" y="762">ingest-validate λ</text>
+                <text class="t2" x="146" y="782">sheet + files checked</text>
+                <text class="t2" x="146" y="799">against reality</text>
+                <text class="t3" x="146" y="821">row and sheet rules,</text>
+                <text class="t3" x="146" y="838">errors by row, column</text>
+                <text class="t3" x="146" y="860">type sniffed from bytes,</text>
+                <text class="t3" x="146" y="877">checked per work type</text>
+                <text class="t3" x="146" y="899">names refused formats</text>
+                <text class="t3" x="146" y="916">(HEIC, raw, JXL, BMP…)</text>
+                <text class="t3" x="146" y="938">async · 202</text>
+                <text class="t3" x="146" y="955">never creates works</text>
+                <text class="t3" x="146" y="977">on: image, video,</text>
+                <text class="t3" x="146" y="994">audio, document</text>
+
+                <rect class="box ok" x="315" y="736" width="570" height="276" rx="12" />
+                <text class="t1" x="331" y="762">IngestBatch · Step Functions (Standard)</text>
+                <text class="t3" x="331" y="780">
+                  Retry with backoff · Catch → mark failed · each step idempotent via file_set_steps
+                </text>
+                <rect class="chip step" x="331" y="790" width="152" height="28" rx="7" />
+                <text class="tm" x="407" y="809" text-anchor="middle">Start: works</text>
+                <rect class="chip step" x="497" y="790" width="216" height="28" rx="7" />
+                <text class="tm" x="605" y="809" text-anchor="middle">Distributed Map ×10</text>
+                <rect class="chip step" x="727" y="790" width="142" height="28" rx="7" />
+                <text class="tm" x="798" y="809" text-anchor="middle">Finish</text>
+                <path class="wire" d="M483,804 H495" marker-end="url(#ah)" />
+                <path class="wire" d="M713,804 H725" marker-end="url(#ah)" />
+                <path class="wire dash" d="M605,818 V830" />
+
+                <text class="t3" x="331" y="849">each file</text>
+                <rect class="chip n" x="395" y="832" width="46" height="26" rx="6" />
+                <text class="tm" x="418" y="849" text-anchor="middle">mime</text>
+                <rect class="chip n" x="455" y="832" width="60" height="26" rx="6" />
+                <text class="tm" x="485" y="849" text-anchor="middle">digest</text>
+                <rect class="chip n" x="529" y="832" width="46" height="26" rx="6" />
+                <text class="tm" x="552" y="849" text-anchor="middle">exif</text>
+                <rect class="chip n" x="589" y="832" width="60" height="26" rx="6" />
+                <text class="tm" x="619" y="849" text-anchor="middle">master</text>
+                <rect class="chip step" x="663" y="832" width="84" height="26" rx="6" />
+                <text class="tm" x="705" y="849" text-anchor="middle">MediaKind</text>
+                <path class="wire" d="M441,845 H453" marker-end="url(#ah)" />
+                <path class="wire" d="M515,845 H527" marker-end="url(#ah)" />
+                <path class="wire" d="M575,845 H587" marker-end="url(#ah)" />
+                <path class="wire" d="M649,845 H661" marker-end="url(#ah)" />
+                <path class="wire" d="M705,858 V863 H418 V983 H428" marker-end="url(#ah)" />
+                <path class="wire" d="M418,881 H428" marker-end="url(#ah)" />
+                <path class="wire" d="M418,915 H428" marker-end="url(#ah)" />
+                <path class="wire" d="M418,949 H428" marker-end="url(#ah)" />
+
+                <text class="t3" x="331" y="885">image</text>
+                <rect class="chip n" x="430" y="868" width="84" height="26" rx="6" />
+                <text class="tm" x="472" y="885" text-anchor="middle">SplitTiff</text>
+                <path class="wire" d="M514,881 H526" marker-end="url(#ah)" />
+                <rect class="chip n" x="528" y="868" width="68" height="26" rx="6" />
+                <text class="tm" x="562" y="885" text-anchor="middle">Pyramid</text>
+                <text class="t3" x="606" y="885">pages → RenderPages, as PDFs</text>
+
+                <text class="t3" x="331" y="919">video · audio</text>
+                <rect class="chip av" x="430" y="902" width="56" height="26" rx="6" />
+                <text class="tm" x="458" y="919" text-anchor="middle">Probe</text>
+                <path class="wire" d="M486,915 H495" marker-end="url(#ah)" />
+                <rect class="chip av" x="497" y="902" width="120" height="26" rx="6" />
+                <text class="tm" x="557" y="919" text-anchor="middle">createJob.sync</text>
+                <path class="wire" d="M617,915 H629" marker-end="url(#ah)" />
+                <rect class="chip av" x="631" y="902" width="68" height="26" rx="6" />
+                <text class="tm" x="665" y="919" text-anchor="middle">Collect</text>
+                <path class="wire" d="M699,915 H711" marker-end="url(#ah)" />
+                <rect class="chip av" x="713" y="902" width="120" height="26" rx="6" />
+                <text class="tm" x="773" y="919" text-anchor="middle">Poster (video)</text>
+
+                <text class="t3" x="331" y="953">PDF</text>
+                <rect class="chip doc" x="430" y="936" width="76" height="26" rx="6" />
+                <text class="tm" x="468" y="953" text-anchor="middle">SplitPdf</text>
+                <path class="wire" d="M506,949 H518" marker-end="url(#ah)" />
+                <rect class="chip doc" x="520" y="936" width="127" height="26" rx="6" />
+                <text class="tm" x="584" y="953" text-anchor="middle">RenderPages ×10</text>
+                <path class="wire" d="M647,949 H659" marker-end="url(#ah)" />
+                <rect class="chip doc" x="661" y="936" width="76" height="26" rx="6" />
+                <text class="tm" x="699" y="953" text-anchor="middle">PdfCover</text>
+                <text class="t3" x="748" y="953">text layer or OCR</text>
+
+                <text class="t3" x="331" y="987">then</text>
+                <rect class="chip step" x="430" y="970" width="76" height="26" rx="6" />
+                <text class="tm" x="468" y="987" text-anchor="middle">Finalize</text>
+                <text class="t3" x="516" y="987">
+                  one transaction · file set, pages, search doc, outbox
+                </text>
+
+                <rect class="box ok" x="900" y="736" width="200" height="124" rx="12" />
+                <text class="t1" x="916" y="762">metadata-jobs λ</text>
+                <text class="t2" x="916" y="782">2 GB · 15 min · async</text>
+                <text class="t3" x="916" y="804">CSV + MODS zip exports</text>
+                <text class="t3" x="916" y="821">CSV re-import:</text>
+                <text class="t3" x="916" y="838">all-or-nothing, 5,000 rows</text>
+
+                <rect class="box svc" x="900" y="868" width="200" height="54" rx="10" />
+                <text class="t1" x="916" y="892">MediaConvert</text>
+                <text class="t3" x="916" y="911">HLS ladder · frame captures</text>
+                <rect class="box svc" x="900" y="932" width="200" height="54" rx="10" />
+                <text class="t1" x="916" y="956">Amazon Textract</text>
+                <text class="t3" x="916" y="975">pages without a text layer</text>
+
+                <text
+                  class="tl"
+                  x="1140"
+                  y="600"
+                  transform="rotate(90 1140 600)"
+                  text-anchor="middle"
+                >
+                  invokes · starts
+                </text>
+              </svg>
+            </div>
+            <figcaption>
+              <span
+                >Solid lines are built. Dashed lines arrive with later slices: OAI-PMH in S10, the
+                outbox relay in S11. Preservation files go straight from <code>master</code> to
+                Finalize.</span
+              ><span class="scroll-hint">Scroll the diagram sideways →</span>
+            </figcaption>
+          </figure>
+
+          <div class="sub">
+            <h3>The CDK stack layout</h3>
+            <p>
+              Stacks are named <code>Cdl-&lt;stage&gt;-&lt;Name&gt;</code>, physical names
+              <code>cdl-&lt;stage&gt;-…</code>, and every resource is tagged <code>Project</code>,
+              <code>Stage</code>, <code>Owner</code>. cdk-nag runs on the whole app.
+            </p>
+          </div>
+          <div class="stacks">
+            <div class="stack">
+              <h4>Foundation</h4>
+              <span class="state">stateless</span>
+              <ul>
+                <li>isolated 2-AZ VPC, no NAT, flow logs</li>
+                <li>EventBridge bus</li>
+                <li>SNS alarm topic</li>
+              </ul>
+            </div>
+            <div class="stack">
+              <h4>Data</h4>
+              <span class="state stateful">stateful</span>
+              <ul>
+                <li>Aurora, its secret, the migrator Trigger</li>
+                <li>ingest, masters, derivatives, artifacts, media, access-logs buckets</li>
+                <li>Cognito pool + managed login domain</li>
+              </ul>
+              <div class="dep">needs Foundation</div>
+            </div>
+            <div class="stack">
+              <h4>Ingest</h4>
+              <span class="state">stateless</span>
+              <ul>
+                <li>ingest-validate λ + DLQ</li>
+                <li>IngestBatch state machine, with Distributed Maps for files and pages</li>
+                <li>13 workflow Lambdas, the MediaConvert role</li>
+              </ul>
+              <div class="dep">needs Data</div>
+            </div>
+            <div class="stack">
+              <h4>Api</h4>
+              <span class="state">stateless</span>
+              <ul>
+                <li>Admin HTTP API (JWT, 37 routes) + λ</li>
+                <li>Public HTTP API (7 routes) + λ</li>
+                <li>metadata-jobs λ + DLQ</li>
+              </ul>
+              <div class="dep">needs Data, Ingest</div>
+            </div>
+            <div class="stack">
+              <h4>Edge</h4>
+              <span class="state">stateless</span>
+              <ul>
+                <li>CloudFront with six behaviours</li>
+                <li>IIIF image λ (OAC)</li>
+                <li>
+                  ui bucket, staff UI build, <code>config.json</code>, <code>theme.json</code>
+                </li>
+                <li>Cognito client callback URLs</li>
+              </ul>
+              <div class="dep">needs Data, Api</div>
+            </div>
+            <div class="stack">
+              <h4>Ops</h4>
+              <span class="state">stateless</span>
+              <ul>
+                <li>$100/month budget filtered by Project and Stage tags</li>
+                <li>dashboards and anomaly monitor in S12</li>
+              </ul>
+              <div class="dep">needs Foundation</div>
+            </div>
+            <div class="stack">
+              <h4>PublicSite</h4>
+              <span class="state new">new · optional</span>
+              <ul>
+                <li>site bucket + its own CloudFront</li>
+                <li>routing function, CSP from the API URL</li>
+                <li>
+                  public-ui build, <code>config.json</code>, <code>site.json</code>,
+                  <code>theme.json</code>
+                </li>
+              </ul>
+              <div class="dep">needs nothing: takes the API URL as a string</div>
+            </div>
+          </div>
+
+          <div class="sub">
+            <h3>Stages</h3>
+            <p>
+              Defined in <code>infra/lib/stages.ts</code>; all three share one account today.
+              Production gets its own.
+            </p>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Stages">
+            <table class="wide-table">
+              <thead>
+                <tr>
+                  <th scope="col">Stage</th>
+                  <th scope="col">Used for</th>
+                  <th scope="col">Aurora</th>
+                  <th scope="col">Removal</th>
+                  <th scope="col">Logs · alarms</th>
+                  <th scope="col">Public site</th>
+                  <th scope="col">Deploys from</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>dev-&lt;name&gt;</code></td>
+                  <td>one per developer</td>
+                  <td>0–2 ACU, pauses after 10 min</td>
+                  <td>destroy, buckets emptied</td>
+                  <td>14 d · off</td>
+                  <td>with <code>-c publicSiteApiBaseUrl=</code></td>
+                  <td>working tree, verify green</td>
+                </tr>
+                <tr>
+                  <td><code>test</code></td>
+                  <td>integration tests</td>
+                  <td>0–2 ACU, pauses after 10 min</td>
+                  <td>destroy</td>
+                  <td>14 d · on</td>
+                  <td>with <code>-c publicSiteApiBaseUrl=</code></td>
+                  <td>clean HEAD</td>
+                </tr>
+                <tr>
+                  <td><code>demo</code></td>
+                  <td>demos</td>
+                  <td>0–4 ACU, pauses after 1 h, 7-day backups</td>
+                  <td>retained, termination protected</td>
+                  <td>30 d · on</td>
+                  <td>yes, <code>infra/public-site.json</code></td>
+                  <td>clean HEAD tagged <code>demo-YYYYMMDD</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sub">
+            <h3>One workflow, three media paths</h3>
+            <p>
+              The <code>MediaKind</code> Choice of each file’s child workflow picks the path. Every
+              step records itself in <code>file_set_steps</code>, so a retry skips finished work.
+            </p>
+          </div>
+          <div class="flows">
+            <div class="flow">
+              <h4>Images · <a href="../adr/0037-more-image-formats.md">ADR 0037</a></h4>
+              <ol>
+                <li>
+                  TIFF: <code>SplitTiff</code> counts pages from the directory chain with ranged
+                  reads; one page goes on, more go to RenderPages
+                </li>
+                <li>
+                  <code>Pyramid</code> (3008 MB): sharp writes a 256 px JPEG-tiled TIFF up to 15,000
+                  px; JPEG 2000 is decoded by OpenJPEG WASM first
+                </li>
+                <li><code>Finalize</code>: one transaction for the file set and search document</li>
+              </ol>
+            </div>
+            <div class="flow av">
+              <h4>
+                Video and audio ·
+                <a href="../adr/0033-video-and-audio-ingest-with-mediaconvert.md">ADR 0033</a>
+              </h4>
+              <ol>
+                <li><code>Probe</code>: MediaConvert reads codecs, size and duration (≤ 6 h)</li>
+                <li>
+                  <code>Transcode</code>: <code>createJob.sync</code>, HLS ladder to
+                  <code>media/</code>, up to 10 frame captures
+                </li>
+                <li><code>Collect</code>: stream and caption derivatives, sidecar WebVTT copied</li>
+                <li><code>Poster</code> (video): a pyramid from the chosen frame, then Finalize</li>
+              </ol>
+            </div>
+            <div class="flow doc">
+              <h4>
+                PDFs · <a href="../adr/0034-pdf-pages.md">ADR 0034</a>,
+                <a href="../adr/0036-pdf-page-text.md">0036</a>
+              </h4>
+              <ol>
+                <li>
+                  <code>SplitPdf</code>: PDFium records every page, copies the PDF to
+                  <code>media/</code> for download
+                </li>
+                <li>
+                  <code>RenderPages</code>: a nested Distributed Map, one page per invocation at 300
+                  DPI, with its text from the layer or Textract
+                </li>
+                <li><code>PdfCover</code>: page 1 becomes the file set’s image, then Finalize</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. DECISIONS -->
+      <section class="block" id="decisions" aria-labelledby="dec-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">04 · Key design decisions</span>
+            <h2 id="dec-h">Why it looks the way it does</h2>
+            <p>
+              Each decision is a short ADR in <a href="../adr/README.md"><code>docs/adr</code></a
+              >, written in the same commit as the code it explains. These shape the system most;
+              the ones since the first overview are 0029–0037.
+            </p>
+          </div>
+          <div class="adr">
+            <div class="adr-group">Platform and data</div>
+            <div class="adr-row">
+              <div>
+                <h3>All serverless, one CDK app</h3>
+                <div class="adr-links">
+                  <a href="../adr/0002-one-cdk-app-all-serverless.md">0002</a
+                  ><a href="../adr/0009-shared-sandbox-account-guardrails.md">0009</a
+                  ><a href="../adr/0029-rename-to-cloud-digital-library.md">0029</a>
+                </div>
+              </div>
+              <p>
+                One TypeScript CDK app, Lambda on arm64 with esbuild bundling, no Docker, NAT
+                gateway or always-on server. A guard script keeps every deploy in the account named
+                in <code>infra/deployment.json</code>, the one file an institution changes.
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>PostgreSQL, reached by the Data API</h3>
+                <div class="adr-links">
+                  <a href="../adr/0003-aurora-postgresql-system-of-record.md">0003</a
+                  ><a href="../adr/0017-schema-and-migrations.md">0017</a
+                  ><a href="../adr/0018-aurora-cluster-configuration.md">0018</a
+                  ><a href="../adr/0020-work-write-path.md">0020</a>
+                </div>
+              </div>
+              <p>
+                Library metadata is query-shaped (ranked search, facets, M:N collections, batch
+                edits), so Aurora Serverless v2 pauses at 0 ACU and has no RDS Proxy. Every write is
+                one transaction: a version-guarded update, a revision, a rebuilt search document and
+                an outbox event. Forward-only SQL migrations run as a CDK Trigger.
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>Search in Postgres behind a port</h3>
+                <div class="adr-links">
+                  <a href="../adr/0004-postgres-full-text-search.md">0004</a
+                  ><a href="../adr/0021-public-api-search-and-reads.md">0021</a>
+                </div>
+              </div>
+              <p>
+                A weighted <code>tsvector</code> read model with facet arrays, one SQL statement per
+                search and keyset cursors; the last word also matches as a prefix. A
+                <code>SearchPort</code> interface keeps another engine possible without changing the
+                API. Whether to stay Postgres-first is an open decision (see Next steps).
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>MODS profile as code</h3>
+                <div class="adr-links">
+                  <a href="../adr/0010-mods-profile-in-zod.md">0010</a
+                  ><a href="../adr/0011-edtf-levels-0-and-1.md">0011</a
+                  ><a href="../adr/0012-csv-column-mapping.md">0012</a
+                  ><a href="../adr/0013-mods-xml-import-and-export.md">0013</a>
+                </div>
+              </div>
+              <p>
+                The profile is written in zod with an emitted JSON Schema; the API, both forms and
+                the validator check records with the same code. EDTF levels 0–1, CSV columns that
+                map 1:1 to profile paths, deterministic MODS 3.8 out, an XXE-safe parser in.
+              </p>
+            </div>
+
+            <div class="adr-group">Images, media and IIIF</div>
+            <div class="adr-row">
+              <div>
+                <h3>IIIF origin locked behind CloudFront</h3>
+                <div class="adr-links">
+                  <a href="../adr/0014-iiif-image-service-behind-cloudfront-oac.md">0014</a
+                  ><a href="../adr/0015-pairtree-keys-for-file-set-objects.md">0015</a
+                  ><a href="../adr/0022-iiif-presentation-3.md">0022</a>
+                </div>
+              </div>
+              <p>
+                The vendored serverless-iiif Function URL needs <code>AWS_IAM</code> and is reached
+                only through origin access control. Manifests are typed JSON built from the
+                database, with ids from the forwarded host to avoid a CloudFront ↔ API cycle.
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>Ingest that can be re-run</h3>
+                <div class="adr-links">
+                  <a href="../adr/0023-batch-ingest-sheet-uploads-and-validation.md">0023</a
+                  ><a href="../adr/0025-batch-processing-workflow.md">0025</a
+                  ><a href="../adr/0026-pyramid-step-within-3008-mb.md">0026</a>
+                </div>
+              </div>
+              <p>
+                One sheet row per file, presigned uploads straight to S3, asynchronous validation
+                tied to the batch version. Approval starts one named execution, so approving twice
+                is a no-op. Pyramids stream through <code>/tmp</code> to fit in 3008 MB.
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>Media at <code>/media/*</code>, kinds by work type</h3>
+                <div class="adr-links">
+                  <a href="../adr/0032-media-delivery-and-buckets.md">0032</a>
+                </div>
+              </div>
+              <p>
+                One media bucket, readable by the account’s CloudFront distributions, keyed by
+                pairtree so nothing needs an invalidation. Every file set keeps “its own image” (an
+                image, a poster or a PDF cover), so thumbnails work for every kind. Media is public
+                at unguessable paths, like tiles; signed delivery is its own slice (S16g).
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>MediaConvert, built in code, run by Step Functions</h3>
+                <div class="adr-links">
+                  <a href="../adr/0033-video-and-audio-ingest-with-mediaconvert.md">0033</a
+                  ><a href="../adr/0035-av-canvases-and-players.md">0035</a>
+                </div>
+              </div>
+              <p>
+                Job settings are a pure, tested function of the probe; the workflow waits on
+                <code>createJob.sync</code> for up to 3 hours. Players are the browser’s own
+                <code>&lt;video&gt;</code>, with hls.js loaded only where HLS is not native.
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>Documents as pages, in WebAssembly</h3>
+                <div class="adr-links">
+                  <a href="../adr/0034-pdf-pages.md">0034</a
+                  ><a href="../adr/0036-pdf-page-text.md">0036</a
+                  ><a href="../adr/0037-more-image-formats.md">0037</a>
+                </div>
+              </div>
+              <p>
+                PDFium and OpenJPEG run as WASM in fresh instances per document, so no native binary
+                joins sharp. A PDF’s own text layer is preferred; otherwise Textract reads the
+                rendered page as bytes, so it needs no bucket access. Multi-page TIFFs reuse the
+                same page map.
+              </p>
+            </div>
+
+            <div class="adr-group">People and apps</div>
+            <div class="adr-row">
+              <div>
+                <h3>Auth from the first API</h3>
+                <div class="adr-links">
+                  <a href="../adr/0005-minimal-cognito-auth.md">0005</a
+                  ><a href="../adr/0019-admin-api-routes-auth-and-http-conventions.md">0019</a
+                  ><a href="../adr/0024-staff-ui-hosting-and-sign-in.md">0024</a>
+                </div>
+              </div>
+              <p>
+                Cognito groups admin, editor and viewer. One HTTP API route per OpenAPI operation,
+                each with the JWT authorizer, and the handler checks the role again. The staff app
+                signs in with code + PKCE and keeps tokens out of <code>localStorage</code>.
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>Staff app on owned components</h3>
+                <div class="adr-links">
+                  <a href="../adr/0030-staff-ui-on-shadcn-base-ui-and-tailwind.md">0030</a>
+                </div>
+              </div>
+              <p>
+                shadcn/ui components on Base UI are copied in as owned code, styled with Tailwind v4
+                and brand tokens. One build serves every institution through
+                <code>/theme.json</code>. A bundle budget fails <code>verify</code> past 470 KB of
+                gzipped JavaScript, and axe runs on every route.
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>A public site that can leave the repo</h3>
+                <div class="adr-links">
+                  <a href="../adr/0031-standalone-public-site.md">0031</a>
+                </div>
+              </div>
+              <p>
+                Its own package and stack, meeting the system only at the Public API’s URL; it runs
+                on any static host that serves <code>config.json</code>, <code>site.json</code> and
+                <code>theme.json</code>. A single-page app with a strict CSP, OpenSeadragon as the
+                reader, and no analytics or cookies.
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>Exports, re-imports and browser uploads</h3>
+                <div class="adr-links">
+                  <a href="../adr/0027-metadata-exports-and-csv-re-import.md">0027</a
+                  ><a href="../adr/0028-batch-screens-and-browser-uploads.md">0028</a>
+                </div>
+              </div>
+              <p>
+                Exports and imports are async jobs on one function. A re-import is all-or-nothing
+                and changes only MODS fields; exported cells a spreadsheet would run as formulas are
+                escaped.
+              </p>
+            </div>
+            <div class="adr-row">
+              <div>
+                <h3>Licensing</h3>
+                <div class="adr-links">
+                  <a href="../adr/0006-reuse-of-nul-code.md">0006</a
+                  ><a href="../adr/0007-mit-repository-license.md">0007</a>
+                </div>
+              </div>
+              <p>
+                The repository is MIT. Vendored Apache-2.0 code keeps its licence and headers, with
+                credits in <code>NOTICE</code>. License tests fail on a new or undeclared licence in
+                a bundle, and the WASM codecs ship beside their bundles with their licence files.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FEATURES -->
+      <section class="block" id="features" aria-labelledby="feat-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">05 · Features</span>
+            <h2 id="feat-h">What people can do with it today</h2>
+            <p>Everything below is on <code>main</code> and covered by tests.</p>
+          </div>
+
+          <div class="grid g4">
+            <div class="card persona">
+              <div class="who">
+                <span class="ico" aria-hidden="true"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" />
+                    <path d="M4 19.5V21h16" /></svg
+                ></span>
+                <h3>Curators</h3>
+              </div>
+              <ul>
+                <li>A dashboard of counts, batches that need attention and recent edits</li>
+                <li>
+                  Search works as you type (accession-number prefixes too) with facets, in a table
+                  or a grid
+                </li>
+                <li>
+                  Edit MODS in a profile-driven form; reorder files by drag and drop; compare any
+                  two versions field by field
+                </li>
+                <li>
+                  View images in deep zoom, PDFs and TIFFs page by page with their text, and play
+                  video and audio
+                </li>
+                <li>Build collections with counts, thumbnails and a featured flag</li>
+                <li>Drop a sheet and a folder, read per-row errors, approve and watch progress</li>
+                <li>Export CSV or MODS, edit in a spreadsheet, import back</li>
+              </ul>
+            </div>
+            <div class="card persona pub">
+              <div class="who">
+                <span class="ico" aria-hidden="true"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" /></svg
+                ></span>
+                <h3>Visitors</h3>
+              </div>
+              <ul>
+                <li>
+                  A home page with featured collections, decades, popular subjects and recent
+                  additions
+                </li>
+                <li>
+                  Search as you type with facets (collection, subject, name, genre, language,
+                  decade), snippets and five sorts
+                </li>
+                <li>
+                  Read in a deep-zoom reader with spreads, a page strip, rotation and full screen
+                </li>
+                <li>Watch and listen with captions; download images, PDFs and caption files</li>
+                <li>
+                  Cite in APA, MLA, Chicago, BibTeX or RIS; open in Mirador, Theseus or Clover
+                </li>
+                <li>Only published, public works are ever visible; no cookies or analytics</li>
+              </ul>
+            </div>
+            <div class="card persona har">
+              <div class="who">
+                <span class="ico" aria-hidden="true"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 12h4l3-8 4 16 3-8h4" /></svg
+                ></span>
+                <h3>Harvesters &amp; viewers</h3>
+              </div>
+              <ul>
+                <li>
+                  IIIF Presentation 3 manifests with image, page, Video and Sound canvases,
+                  captions, posters and PDF renderings
+                </li>
+                <li>IIIF collections per collection, with thumbnails and rights</li>
+                <li>IIIF Image API 3.0 (validated at level 2) and 2.1 for every image and page</li>
+                <li>An anonymous JSON API with cursors, open CORS and edge caching</li>
+                <li>
+                  <strong>Next:</strong> OAI-PMH with <code>oai_dc</code> and MODS in S10; no
+                  sitemap yet
+                </li>
+              </ul>
+            </div>
+            <div class="card persona dev">
+              <div class="who">
+                <span class="ico" aria-hidden="true"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m8 6-6 6 6 6" />
+                    <path d="m16 6 6 6-6 6" /></svg
+                ></span>
+                <h3>Developers</h3>
+              </div>
+              <ul>
+                <li>Two OpenAPI 3.1 documents, emitted from code and diff-checked</li>
+                <li>Typed clients in both apps, generated from those documents</li>
+                <li>
+                  RFC 9457 errors, ETags, keyset cursors, <code>503 + Retry-After</code> while the
+                  database wakes
+                </li>
+                <li>
+                  <code>npm run verify</code> needs no AWS; <code>npm run deploy</code> runs the
+                  guard, verify, then CDK
+                </li>
+                <li>Theme with one JSON file; run the public site on any static host</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="sub">
+            <h3>What can be ingested</h3>
+            <p>
+              Types are sniffed from the bytes, not the extension, and checked against the work
+              type. Preservation files may be any type.
+            </p>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Accepted media">
+            <table class="wide-table">
+              <thead>
+                <tr>
+                  <th scope="col">Work type</th>
+                  <th scope="col">Access files</th>
+                  <th scope="col">Processing</th>
+                  <th scope="col">Delivered as</th>
+                  <th scope="col">Limits</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">image</th>
+                  <td>
+                    TIFF (also multi-page), JPEG, PNG, WebP, GIF, AVIF, JPEG 2000 (JP2, JPX, J2C)
+                  </td>
+                  <td>sharp pyramid; OpenJPEG WASM for JPEG 2000; TIFF pages split</td>
+                  <td>IIIF Image tiles; image or page canvases</td>
+                  <td>400 MP; 2,000 TIFF pages</td>
+                </tr>
+                <tr>
+                  <th scope="row">video</th>
+                  <td>MP4, M4V, QuickTime, Matroska, MPEG (PS, TS), AVI</td>
+                  <td>MediaConvert HLS 1080p/720p/480p, never upscaled; poster from frames</td>
+                  <td>HLS at <code>/media</code>; Video canvas, poster, WebVTT</td>
+                  <td>6 hours</td>
+                </tr>
+                <tr>
+                  <th scope="row">audio</th>
+                  <td>WAV, MP3, AAC/M4A, FLAC, AIFF</td>
+                  <td>MediaConvert AAC 128 and 64 kbit/s HLS</td>
+                  <td>HLS; Sound canvas, WebVTT</td>
+                  <td>6 hours</td>
+                </tr>
+                <tr>
+                  <th scope="row">document</th>
+                  <td>PDF</td>
+                  <td>PDFium split, pages at 300 DPI, text layer or Textract</td>
+                  <td>page canvases, PDF download, page text (staff)</td>
+                  <td>1 GiB, 2,000 pages, no password</td>
+                </tr>
+                <tr>
+                  <th scope="row">refused</th>
+                  <td colspan="4">
+                    HEIC/HEIF and camera raw (DNG, CR2, CR3, NEF, ARW, ORF, RW2, RAF) only as
+                    preservation files with a JPEG or TIFF access copy; JPEG XL, JPM, Motion JPEG
+                    2000, BMP, PSD and SVG with advice on what to convert to.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sub">
+            <h3>How a batch becomes a published collection</h3>
+            <p>The curator path, end to end.</p>
+          </div>
+          <ol class="pipe" aria-label="Batch ingest steps">
+            <li>
+              <span class="n">01</span><b>Create batch</b><span>idempotent, editor role</span>
+            </li>
+            <li>
+              <span class="n">02</span><b>Upload</b
+              ><span>sheet + files dropped in the browser, PUT straight to S3</span>
+            </li>
+            <li>
+              <span class="n">03</span><b>Validate</b
+              ><span>async; per-row errors by row and column</span>
+            </li>
+            <li>
+              <span class="n">04</span><b>Approve</b
+              ><span>If-Match; starts one named execution</span>
+            </li>
+            <li>
+              <span class="n">05</span><b>Process</b
+              ><span>up to 10 files at once, each down its media path</span>
+            </li>
+            <li>
+              <span class="n">06</span><b>Finish</b
+              ><span><code>completed</code> or <code>completed_with_errors</code></span>
+            </li>
+            <li>
+              <span class="n">07</span><b>Publish</b
+              ><span>public site, search, manifests, tiles and streams</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 6. APIS -->
+      <section class="block" id="apis" aria-labelledby="api-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">06 · API surfaces</span>
+            <h2 id="api-h">Every capability is an API first</h2>
+            <p>
+              Operations counted from the committed <code>openapi/admin.json</code> (27 paths) and
+              <code>openapi/public.json</code> (7 paths). All of them, the IIIF Image API and the
+              media files are served from the stage’s Edge host.
+            </p>
+          </div>
+          <div class="grid g4">
+            <div class="card">
+              <span class="k">Admin · /api/admin/v1 · Cognito JWT</span>
+              <h3>37 operations</h3>
+              <ul class="small">
+                <li><strong>Session:</strong> me, dashboard (2)</li>
+                <li><strong>Reference:</strong> profile, coded terms (2)</li>
+                <li><strong>Collections</strong> and membership (7)</li>
+                <li>
+                  <strong>Works:</strong> CRUD, revisions, file sets and order, pages, page text,
+                  collections (11)
+                </li>
+                <li>
+                  <strong>Batches:</strong> create, list, uploads, validate, approve, rows (7)
+                </li>
+                <li><strong>Exports</strong> (3) and <strong>metadata imports</strong> (5)</li>
+              </ul>
+              <p class="small muted">
+                Viewers read, editors write, admins delete. 20 rps, burst 40.
+              </p>
+            </div>
+            <div class="card">
+              <span class="k">Public · /api/v1 · anonymous</span>
+              <h3>7 operations</h3>
+              <ul class="small">
+                <li>
+                  <code>GET /search</code>: <code>q</code>, six facets, five sorts, cursors, hits
+                  with creators, genres and snippets
+                </li>
+                <li>
+                  <code>GET /works/{id}</code>, <code>/collections?featured</code>,
+                  <code>/collections/{id or slug}</code>
+                </li>
+                <li><code>GET /iiif/manifests/{id}</code>, <code>/iiif/collections/{id}</code></li>
+                <li><code>GET /health</code>, which never wakes the database</li>
+              </ul>
+              <p class="small muted">
+                Cached 60 s (manifests 5 min), CORS open, 50 rps, burst 100.
+              </p>
+            </div>
+            <div class="card">
+              <span class="k">IIIF Image · /iiif/2 and /iiif/3</span>
+              <h3>Image API 2.1 + 3.0</h3>
+              <ul class="small">
+                <li><code>info.json</code> and region/size/rotation/quality tiles</li>
+                <li>Identifiers are file-set or page UUIDs; anything else is a 404 before S3</li>
+                <li>Passes the official 3.0 validator at level 2</li>
+              </ul>
+              <p class="small muted">Edge-cached for a year.</p>
+            </div>
+            <div class="card">
+              <span class="k">Media · /media/*</span>
+              <h3>Streams and downloads</h3>
+              <ul class="small">
+                <li>HLS playlists and segments for video and audio</li>
+                <li>WebVTT captions per language</li>
+                <li>PDF download copies, served as attachments</li>
+              </ul>
+              <p class="small muted">S3 through OAC, a year’s cache, open CORS, range requests.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. QUALITY -->
+      <section class="block" id="quality" aria-labelledby="q-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">07 · Quality and testing</span>
+            <h2 id="q-h">Tested locally first, then on a deployed stage</h2>
+            <p>
+              <code>npm run verify</code> needs no AWS. It runs ESLint with zero warnings, Prettier,
+              <code>tsc</code> in every workspace, vitest, <code>cdk synth</code> with cdk-nag,
+              <code>npm audit</code>, and the public site’s pull-out test. lefthook runs it before
+              every push; there is no hosted CI until the repository has a remote.
+            </p>
+          </div>
+
+          <div class="tests">
+            <div>
+              <div class="layer">
+                <div class="big">1,300<small>tests</small></div>
+                <div>
+                  <h3>Unit and component (vitest)</h3>
+                  <p>
+                    Domain, database on PGlite with the real migrations, API handlers checked
+                    against the OpenAPI documents, ingest steps on fixture files and recorded
+                    MediaConvert and Textract answers, jobs, both apps with axe, scripts.
+                  </p>
+                  <div class="bar"><i style="width: 100%"></i></div>
+                </div>
+              </div>
+              <div class="layer">
+                <div class="big">222<small>tests</small></div>
+                <div>
+                  <h3>CDK assertions and snapshots</h3>
+                  <p>
+                    No NAT; names and tags; one JWT route per operation and no catch-all; OAC
+                    everywhere; least-privilege grants; CSP hashes recomputed; cdk-nag clean.
+                  </p>
+                  <div class="bar"><i style="width: 17%"></i></div>
+                </div>
+              </div>
+              <div class="layer">
+                <div class="big">98<small>tests</small></div>
+                <div>
+                  <h3>Integration on a deployed stage</h3>
+                  <p>
+                    Real Cognito tokens, presigned uploads, ingest of images, JPEG 2000, TIFF pages,
+                    PDFs, video and audio, page text, media delivery, the IIIF validators, a Mirador
+                    smoke test, export → edit → re-import and the 10k-work search benchmark.
+                  </p>
+                  <div class="bar"><i style="width: 7.5%"></i></div>
+                </div>
+              </div>
+              <div class="layer">
+                <div class="big">30<small>tests</small></div>
+                <div>
+                  <h3>Browser end-to-end (Playwright)</h3>
+                  <p>
+                    12 for the staff app in Chrome, signing in as each role; 18 for the public site
+                    in Chrome, with the AV tests also in WebKit. Every page runs axe for WCAG 2.2 AA
+                    and fails on console errors or CSP violations.
+                  </p>
+                  <div class="bar"><i style="width: 2.3%"></i></div>
+                </div>
+              </div>
+              <p class="small muted" style="margin-top: 12px">
+                The 1,522 local tests (first two rows) are from <code>npx vitest run</code> on
+                <code>main</code> at 6be3bab: 1,519 passed, 3 skipped (the optional
+                <code>infra/ui-theme.json</code> is absent), 0 failed, in 114 files. Integration and
+                browser counts are the test cases declared in <code>tests/integration</code> (15
+                files), <code>tests/e2e</code> (2 specs) and <code>tests/public-site</code>
+                (1 spec).
+              </p>
+            </div>
+            <div>
+              <div
+                class="table-wrap"
+                tabindex="0"
+                role="region"
+                aria-label="Local tests by workspace"
+              >
+                <table>
+                  <caption>
+                    Local tests by workspace
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Workspace</th>
+                      <th scope="col" class="num">Files</th>
+                      <th scope="col" class="num">Tests</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>ingest</code></td>
+                      <td class="num">17</td>
+                      <td class="num">223</td>
+                    </tr>
+                    <tr>
+                      <td><code>infra</code> (CDK)</td>
+                      <td class="num">13</td>
+                      <td class="num">222</td>
+                    </tr>
+                    <tr>
+                      <td><code>admin-api</code></td>
+                      <td class="num">9</td>
+                      <td class="num">204</td>
+                    </tr>
+                    <tr>
+                      <td><code>admin-ui</code></td>
+                      <td class="num">19</td>
+                      <td class="num">181</td>
+                    </tr>
+                    <tr>
+                      <td><code>db</code></td>
+                      <td class="num">19</td>
+                      <td class="num">180</td>
+                    </tr>
+                    <tr>
+                      <td><code>public-ui</code></td>
+                      <td class="num">18</td>
+                      <td class="num">171</td>
+                    </tr>
+                    <tr>
+                      <td><code>domain</code></td>
+                      <td class="num">5</td>
+                      <td class="num">159</td>
+                    </tr>
+                    <tr>
+                      <td><code>public-api</code></td>
+                      <td class="num">5</td>
+                      <td class="num">58</td>
+                    </tr>
+                    <tr>
+                      <td><code>scripts</code></td>
+                      <td class="num">2</td>
+                      <td class="num">52</td>
+                    </tr>
+                    <tr>
+                      <td><code>iiif-image</code></td>
+                      <td class="num">3</td>
+                      <td class="num">41</td>
+                    </tr>
+                    <tr>
+                      <td><code>metadata-jobs</code></td>
+                      <td class="num">4</td>
+                      <td class="num">31</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td>Total</td>
+                      <td class="num">114</td>
+                      <td class="num">1,522</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub">
+            <h3>Conformance, budgets and measurements</h3>
+            <p>Results recorded in the test suites and ADRs.</p>
+          </div>
+          <div class="grid g4">
+            <div class="card">
+              <span class="k">IIIF</span>
+              <h3>Image 3.0 level 2 · Presentation 3</h3>
+              <p class="small">
+                The official image and presentation validators run through CloudFront, including on
+                video and audio manifests; Mirador loads a manifest in headless Chrome.
+              </p>
+            </div>
+            <div class="card">
+              <span class="k">MODS</span>
+              <h3>MODS 3.8 XSD</h3>
+              <p class="small">
+                Golden records and exports are validated against the official schema, and the CSV ↔
+                MODS round trip is property-tested.
+              </p>
+            </div>
+            <div class="card">
+              <span class="k">Search, 10k works</span>
+              <h3>p95 71 ms</h3>
+              <p class="small">
+                Search time on a deployed stage against a 300 ms budget (whole requests 122 ms).
+                Locally, PGlite p95 is about 55 ms with the B1 sorts, guarded in
+                <code>verify</code>.
+              </p>
+            </div>
+            <div class="card">
+              <span class="k">Bundles, gzipped</span>
+              <h3>470 KB · 240 KB</h3>
+              <p class="small">
+                Initial JavaScript budgets for the staff app and the public site; the staff app’s
+                lazy chunks, such as hls.js (114 KB), have their own 130 KB cap. Every bundled
+                package needs a listed licence.
+              </p>
+            </div>
+          </div>
+          <div class="grid g2" style="margin-top: 16px">
+            <div class="callout">
+              <p>
+                <strong>Pyramids measured at 3008 MB</strong> (<a
+                  href="../adr/0026-pyramid-step-within-3008-mb.md"
+                  >ADR 0026</a
+                >): streamed TIFFs use about 250 MB at any size up to 900 MP. Inputs decoded whole
+                need about 3.5 bytes per pixel; JPEG 2000 decodes at a reduced level to stay in a
+                1.25 GiB heap.
+              </p>
+            </div>
+            <div class="callout">
+              <p>
+                <strong>A 1,000-page scanned book on the demo stage</strong> (<a
+                  href="../adr/0036-pdf-page-text.md"
+                  >ADR 0036</a
+                >): about 5.5 minutes end to end, mostly waiting on Textract; $1.71 in all ($1.50
+                Textract, $0.09 Lambda, $0.13 Step Functions).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. SECURITY -->
+      <section class="block" id="security" aria-labelledby="s-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">08 · Security posture</span>
+            <h2 id="s-h">Locked down by default, with the gaps written down</h2>
+          </div>
+          <div class="grid g3">
+            <div class="card">
+              <h3>Identity and access</h3>
+              <ul class="small">
+                <li>JWT authorizer on every admin route, with no catch-all route</li>
+                <li>The handler accepts only access tokens and checks the role per operation</li>
+                <li>
+                  PKCE sign-in; access token in memory, refresh token in
+                  <code>sessionStorage</code>
+                </li>
+                <li>Admins create users; 12+ character passwords; optional TOTP</li>
+                <li>
+                  The MediaConvert role is assumable only by MediaConvert for this account, and only
+                  passed to it
+                </li>
+                <li>IAM grants on literal ARNs and prefixes; every wildcard justified in code</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Network and data</h3>
+              <ul class="small">
+                <li>Aurora in isolated subnets with no ingress or egress; Data API only</li>
+                <li>
+                  Buckets: Block Public Access, TLS-only, SSE-S3, access logs, versioned masters
+                </li>
+                <li>
+                  Every origin behind CloudFront OAC; a direct IIIF Function URL call gets 403
+                </li>
+                <li>Presigned PUTs last 15 minutes, pinned to the batch prefix, type and size</li>
+                <li>Textract gets page bytes, not bucket access; raw OCR stays private</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Browsers and supply chain</h3>
+              <ul class="small">
+                <li>
+                  HSTS, framing denied, <code>nosniff</code>; strict CSPs on both apps with no
+                  inline scripts, injected styles allowed only by tested hashes
+                </li>
+                <li>Self-hosted fonts; no analytics or cookies on the public site</li>
+                <li>zod on every request, 1 MiB body cap, throttled APIs</li>
+                <li>XXE-safe MODS parsing; formula-safe CSV exports</li>
+                <li>
+                  cdk-nag on every synth; <code>npm audit</code> at high; install scripts denied
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout red" style="margin-top: 16px">
+            <p>
+              <strong>Open items, by design for the pilot:</strong> no WAF and no CloudFront access
+              logs yet. The default <code>*.cloudfront.net</code> certificate fixes the TLS policy
+              until there is a custom domain. The Aurora secret is not rotated (rotation needs VPC
+              egress). The public API shares the database secret until S13 adds a read-only role.
+              MFA is optional until Entra ID federation. Images and media are public at unguessable
+              paths until signed delivery (S16g). Deploys use an SSO admin role until S13’s scoped
+              deploy role and threat model.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. DEMO -->
+      <section class="block" id="demo" aria-labelledby="d-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">09 · Live demo</span>
+            <h2 id="d-h">See it on the demo stage</h2>
+            <p>
+              <code>Cdl-demo</code> runs every stack, seeded with public-domain Library of Congress
+              material. The staff app needs a demo account (ask the team; credentials are never in
+              the repository). Aurora may take 15–30 s to wake on the first request.
+            </p>
+          </div>
+          <div class="grid g2">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Demo stage links">
+              <table class="links">
+                <caption>
+                  Demo stage
+                </caption>
+                <tbody>
+                  <tr>
+                    <td>Public site</td>
+                    <td>
+                      <code>https://&lt;PUBLIC_SITE_DOMAIN&gt;/</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Staff app</td>
+                    <td>
+                      <code>https://&lt;STAFF_UI_DOMAIN&gt;/</code>
+                      (sign-in)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Public API</td>
+                    <td>
+                      <code>https://&lt;STAFF_UI_DOMAIN&gt;/api/v1/search?q=colorado</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>IIIF Presentation 3</td>
+                    <td><code>https://&lt;STAFF_UI_DOMAIN&gt;/api/v1/iiif/…</code></td>
+                  </tr>
+                  <tr>
+                    <td>IIIF Image API 3</td>
+                    <td><code>https://&lt;STAFF_UI_DOMAIN&gt;/iiif/3/…</code></td>
+                  </tr>
+                  <tr>
+                    <td>Admin API</td>
+                    <td><code>https://&lt;STAFF_UI_DOMAIN&gt;/api/admin/v1</code> (JWT)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <span class="k">What’s on it</span>
+              <ul class="small">
+                <li>
+                  <strong>Colorado in Photochrom</strong> (12 works, featured), WPA National Park
+                  Posters (7, one private), Children’s Books (Oz in 10 pages, Little Jack Rabbit),
+                  and an unpublished draft collection
+                </li>
+                <li>
+                  <strong>Theodore Roosevelt’s 1912 Campaign</strong>: a film and an Edison cylinder
+                  recording with captions
+                </li>
+                <li>A live batch of four TIFFs, one with a date that fails EDTF validation</li>
+              </ul>
+              <p class="small muted">
+                The script, the API walkthrough with <code>curl</code>, a checklist and the
+                troubleshooting table are in
+                <a href="../demo/DEMO-GUIDE.md"><code>docs/demo/DEMO-GUIDE.md</code></a
+                >. <code>npm run demo -- reset</code> restores the seeded state afterwards.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. LIMITS -->
+      <section class="block" id="limits" aria-labelledby="l-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">10 · Known limits</span>
+            <h2 id="l-h">What to know before a demo or a real load</h2>
+          </div>
+          <div class="grid g2">
+            <div class="card limit">
+              <div class="ico" aria-hidden="true">MB</div>
+              <div>
+                <h3>3008 MB Lambdas and a 400 MP image cap</h3>
+                <p>
+                  The sandbox account’s quota caps Lambda memory at 3008 MB, so the pyramid, PDF
+                  page and IIIF functions run there instead of the plan’s 8 GB. Images above 400 MP
+                  are refused with <code>image-too-large</code> rather than running out of memory.
+                </p>
+                <p class="fix">
+                  <b>Way out:</b> a quota increase in the production account, then raise
+                  <code>PYRAMID_MEMORY_MB</code> and the pixel limit and re-measure.
+                </p>
+              </div>
+            </div>
+            <div class="card limit">
+              <div class="ico" aria-hidden="true">5′</div>
+              <div>
+                <h3>Manifests and cascades can be stale until S11</h3>
+                <p>
+                  Manifests are cached for up to 5 minutes after an edit. Renaming, publishing or
+                  deleting a collection only appends an outbox event, so member works keep the old
+                  collection in search until a relay rebuilds them.
+                </p>
+                <p class="fix">
+                  <b>Way out:</b> S11’s outbox relay, cascade worker and CloudFront invalidation.
+                </p>
+              </div>
+            </div>
+            <div class="card limit">
+              <div class="ico" aria-hidden="true">15s</div>
+              <div>
+                <h3>Aurora takes a moment to wake</h3>
+                <p>
+                  After auto-pause the first request takes about 15 s (30 s or more after a day
+                  idle). The Data API client retries for up to 20 s, then the APIs answer
+                  <code>503</code> with <code>Retry-After: 15</code> and the apps retry.
+                </p>
+                <p class="fix">
+                  <b>Way out:</b> <code>npm run demo -- wake</code> before a demo, or hold 0.5 ACU
+                  (about $44 a month).
+                </p>
+              </div>
+            </div>
+            <div class="card limit">
+              <div class="ico" aria-hidden="true">AV</div>
+              <div>
+                <h3>Media and pages have edges</h3>
+                <p>
+                  Video and audio up to 6 hours, with sidecar captions only (no machine captions).
+                  PDFs up to 1 GiB and 2,000 pages, multi-page TIFFs up to 2,000 pages. Page text
+                  shows in the staff viewer only: there is no page-text search yet.
+                </p>
+                <p class="fix">
+                  <b>Way out:</b> Transcribe captions (S16f) and page-text search with IIIF Content
+                  Search (S14c).
+                </p>
+              </div>
+            </div>
+            <div class="card limit">
+              <div class="ico" aria-hidden="true">SPA</div>
+              <div>
+                <h3>The public site is a single-page app</h3>
+                <p>
+                  Every shared link gets the same preview card, there is no sitemap, and facets
+                  combine with AND only. Search engines index the rendered pages.
+                </p>
+                <p class="fix">
+                  <b>Way out:</b> a page-head function or prerendering, if a library needs per-item
+                  previews.
+                </p>
+              </div>
+            </div>
+            <div class="card limit">
+              <div class="ico" aria-hidden="true">AWS</div>
+              <div>
+                <h3>A shared sandbox account</h3>
+                <p>
+                  Every stage runs in one sandbox account under an SSO admin role, next to other
+                  teams’ stacks. The tag-filtered budget shows $0 until the payer account activates
+                  the <code>Project</code> and <code>Stage</code> cost allocation tags.
+                </p>
+                <p class="fix">
+                  <b>Way out:</b> each institution’s own account in
+                  <code>infra/deployment.json</code> and a scoped deploy role (S13).
+                </p>
+              </div>
+            </div>
+          </div>
+          <p class="small muted" style="margin-top: 16px">
+            Smaller edges: uploads are single PUTs of up to 5 GiB per file; sheets and re-imports
+            hold up to 5,000 rows; exports up to 100,000 works. The apps are English-only, deletes
+            are hard deletes, and the MODS XML parser is not yet wired to an import screen.
+          </p>
+        </div>
+      </section>
+
+      <!-- 11. NEXT -->
+      <section class="block" id="next" aria-labelledby="n-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">11 · Next steps</span>
+            <h2 id="n-h">Four slices to a hand-off, one decision on search</h2>
+            <p>
+              The critical path still ends with S13. S10–S13 were planned as the pilot’s student
+              backlog, and each slice card in <a href="../plan/README.md">the build plan</a> (not
+              published) was a self-contained brief.
+            </p>
+          </div>
+          <div class="road">
+            <div class="card">
+              <span class="id">S10</span>
+              <h3>OAI-PMH</h3>
+              <p>
+                All six verbs, <code>oai_dc</code> and MODS. Sets are collections, and stateless
+                HMAC-signed keyset resumption tokens replace scroll ids. Public visibility only.
+              </p>
+              <div class="done">
+                Done when: XSD-valid per verb, a full harvest, the openarchives.org validator.
+              </div>
+            </div>
+            <div class="card">
+              <span class="id">S11</span>
+              <h3>Outbox relay + cascades</h3>
+              <p>
+                A relay claims outbox rows with <code>SKIP LOCKED</code> and puts them on
+                EventBridge, nudged after each commit plus a daily sweep. A cascade worker rebuilds
+                member documents; an invalidator purges manifests.
+              </p>
+              <div class="done">
+                Done when: a collection rename shows in search and manifests within 60 s, and Aurora
+                still pauses.
+              </div>
+            </div>
+            <div class="card">
+              <span class="id">S12</span>
+              <h3>Observability</h3>
+              <p>
+                A dashboard per stage (API errors and latency, Lambda, Step Functions, Aurora ACU,
+                cache hit rate), alarms to email, an anomaly monitor and runbooks for deploy,
+                warm-up, rollback and teardown.
+              </p>
+              <div class="done">
+                Done when: every function has an alarm and retention, and a test alarm emails.
+              </div>
+            </div>
+            <div class="card">
+              <span class="id">S13</span>
+              <h3>Hardening + hand-off</h3>
+              <p>
+                A read-only database role for the public API, a scoped deploy role and a threat
+                model. Load tests on search, tiles and a 1 GB TIFF. A cost snapshot by tag and the
+                hand-off, with Entra ID federation steps.
+              </p>
+              <div class="done">
+                Done when: cdk-nag is clean, load targets are met and a cost report by tag exists.
+              </div>
+            </div>
+          </div>
+
+          <div class="sub">
+            <h3>S14 · search and AI: a decision is pending</h3>
+            <p>
+              From an internal planning report of 10 October. The direction has not been chosen.
+            </p>
+          </div>
+          <div class="callout amber">
+            <p>
+              <strong>The question:</strong> keep search in PostgreSQL and add the AI seam there, or
+              add OpenSearch. Postgres full-text search, <code>pg_trgm</code> and
+              <code>pgvector</code> on Aurora 17.9 cover every written requirement, including
+              semantic and hybrid search, at about $0 extra while idle. Its limits are scale and
+              tuning: no BM25, do-it-yourself typo tolerance and autocomplete, and facet cost that
+              grows with matches (PGlite p95 47 ms at 8.5k public works, 494 ms at 85k, 1.5 s at
+              256k). OpenSearch brings those natively but adds a second store to keep in sync,
+              reindex tooling, Docker-based tests, 1–10 s of index lag and roughly $350 a month or
+              more once it must stay warm (serverless NextGen collections now scale to zero when
+              idle, with a 10–30 s cold start).
+            </p>
+          </div>
+          <div class="options">
+            <div class="option">
+              <span class="letter">Option A</span>
+              <h4>Postgres does it all</h4>
+              <p>Chunks, embeddings and hybrid search in SQL. About $0 extra; low complexity.</p>
+              <p class="muted">No BM25; linear facet cost.</p>
+            </div>
+            <div class="option">
+              <span class="letter">Option B</span>
+              <h4>Postgres + OpenSearch</h4>
+              <p>
+                Records in Postgres, search and vectors in OpenSearch. Best relevance and facets at
+                scale.
+              </p>
+              <p class="muted">High complexity; about 3–4 more weeks plus operations.</p>
+            </div>
+            <div class="option">
+              <span class="letter">Option C</span>
+              <h4>Postgres-first, OpenSearch-ready</h4>
+              <p>
+                A, plus an engine-neutral <code>SearchPort</code> contract suite and written
+                tripwires that would trigger an OpenSearch slice.
+              </p>
+              <p class="muted">About 2 days more than A. The report recommends this one.</p>
+            </div>
+            <div class="option">
+              <span class="letter">Option D</span>
+              <h4>C + S3 Vectors</h4>
+              <p>Page chunks in S3 Vectors if OCR’d books outgrow pgvector memory.</p>
+              <p class="muted">Medium complexity; only when needed.</p>
+            </div>
+          </div>
+          <p class="small muted" style="margin-top: 12px">
+            Decided with it: whether OpenSearch belongs in the pilot, which embedding model (Titan
+            V2, Cohere multilingual), and whether S14 waits until after S11. Every option starts
+            with S11’s outbox relay, which would feed the embedding worker and any indexer.
+          </p>
+
+          <div class="sub">
+            <h3>Also on the list</h3>
+            <p>Stretch goals from the build plan and the remaining S16 cards.</p>
+          </div>
+          <div class="road stretch">
+            <div class="card">
+              <span class="id">S15</span>
+              <h3>Authority lookup</h3>
+              <p>
+                id.loc.gov LCSH and LCNAF suggestions with a label cache and a picker in the MODS
+                form.
+              </p>
+            </div>
+            <div class="card">
+              <span class="id">S16f</span>
+              <h3>Machine captions</h3>
+              <p>Transcribe captions for video and audio that come without sidecar files.</p>
+            </div>
+            <div class="card">
+              <span class="id">S16g</span>
+              <h3>Signed delivery</h3>
+              <p>
+                Signed URLs for images and media at once, including hls.js requests and browsers
+                with native HLS.
+              </p>
+            </div>
+            <div class="card">
+              <span class="id">S17</span>
+              <h3>Public demo page <span class="status">done</span></h3>
+              <p>
+                Planned as a static page on the Public API; delivered, and exceeded, by the public
+                site (P0–P4).
+              </p>
+            </div>
+          </div>
+
+          <div class="sub">
+            <h3>To confirm with the pilot</h3>
+            <p>Open questions that change scope; none blocks today’s build.</p>
+          </div>
+          <ol class="ask">
+            <li>
+              <b>Search direction (S14)</b
+              ><span
+                >Options A–D above, with the OpenSearch, embedding-model and timing questions that
+                come with them.</span
+              >
+            </li>
+            <li>
+              <b>OAI-PMH, or is IIIF enough for DPLA?</b
+              ><span
+                >The planning notes say DPLA harvests through IIIF, but also include an OAI
+                harvester story. The answer decides whether S10 is needed.</span
+              >
+            </li>
+            <li>
+              <b>Real sample data and cataloguer time</b
+              ><span
+                >An export of real records and masters to replace the synthetic fixtures, measure
+                search on, and feed S13’s 1 GB pyramid test, plus a cataloguer to sign off the MODS
+                profile v0.1.0.</span
+              >
+            </li>
+          </ol>
+
+          <div class="grid g2" style="margin-top: 28px">
+            <div class="card">
+              <h3>Hand-off and the production account</h3>
+              <ul class="small">
+                <li>
+                  The same CDK app with the institution’s own account, region and profile in
+                  <code>infra/deployment.json</code>, its <code>ui-theme.json</code> and its public
+                  site’s <code>site.json</code>
+                </li>
+                <li>
+                  A custom domain and certificate allow the TLSv1.2_2021 policy; then narrow the
+                  ingest bucket’s CORS origins to it
+                </li>
+                <li>Entra ID as an identity provider of the existing Cognito pool</li>
+                <li>A Lambda memory-quota increase, then lift the 3008 MB and 400 MP settings</li>
+                <li>Activate the cost allocation tags so the budgets see spend</li>
+                <li>Hosted CI (GitHub OIDC) once the repository has a remote</li>
+              </ul>
+            </div>
+            <div class="card soft">
+              <h3>Idle cost, in one line</h3>
+              <p>
+                The build plan estimates about <strong>$2–3 per stage per month idle</strong> and
+                $15–35 in active development, because nothing runs while idle: Aurora pauses at 0
+                ACU, and there is no NAT, OpenSearch or container floor. Media adds only per-use
+                costs. No new cost analysis was done for this page; S13 produces the measured report
+                by tag.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span
+          >Cloud Digital Library · overview of <code>main</code> at 6be3bab, 11 Oct 2026 · MIT
+          licensed · first built as a CU Boulder pilot; the Vanderbilt Cloud Innovation Lab
+          contributes</span
+        >
+        <ul>
+          <li><a href="../../README.md">README</a></li>
+          <li><a href="../plan/README.md">Build plan</a></li>
+          <li><a href="../adr/README.md">Decision records</a></li>
+          <li><a href="../demo/DEMO-GUIDE.md">Demo guide</a></li>
+          <li><a href="index.html">S0–S9 overview</a></li>
+          <li><a href="#top">Back to top ↑</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <script>
+      // Optional enhancements; the page works without them.
+      (function () {
+        // Light and dark: follows the system until the reader picks one, like the product.
+        var root = document.documentElement;
+        var button = document.getElementById('mode');
+        var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        var stored = null;
+        try {
+          stored = localStorage.getItem('cdl.overview.theme');
+        } catch (e) {}
+        function apply(choice) {
+          if (choice === 'light' || choice === 'dark') root.setAttribute('data-theme', choice);
+          else root.removeAttribute('data-theme');
+          var dark = choice ? choice === 'dark' : !!(media && media.matches);
+          root.setAttribute('data-mode', dark ? 'dark' : 'light');
+          button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+        apply(stored);
+        if (media && media.addEventListener)
+          media.addEventListener('change', function () {
+            if (!root.getAttribute('data-theme')) apply(null);
+          });
+        button.addEventListener('click', function () {
+          var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          try {
+            localStorage.setItem('cdl.overview.theme', next);
+          } catch (e) {}
+          apply(next);
+        });
+
+        // Highlight the section in view in the sticky nav.
+        var links = Array.prototype.slice.call(document.querySelectorAll('.topnav nav a'));
+        if (!('IntersectionObserver' in window) || links.length === 0) return;
+        var byId = {};
+        links.forEach(function (a) {
+          byId[a.getAttribute('href').slice(1)] = a;
+        });
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              links.forEach(function (a) {
+                a.classList.remove('active');
+                a.removeAttribute('aria-current');
+              });
+              var a = byId[e.target.id];
+              if (a) {
+                a.classList.add('active');
+                a.setAttribute('aria-current', 'true');
+                var nav = a.closest('nav');
+                var box = nav.getBoundingClientRect(),
+                  r = a.getBoundingClientRect();
+                if (r.left < box.left || r.right > box.right - 24)
+                  nav.scrollLeft += r.left - box.left - 12;
+              }
+            });
+          },
+          { rootMargin: '-40% 0px -55% 0px' },
+        );
+        Object.keys(byId).forEach(function (id) {
+          var s = document.getElementById(id);
+          if (s) observer.observe(s);
+        });
+      })();
+    </script>
+  </body>
+</html>

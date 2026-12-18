@@ -1,0 +1,37 @@
+{
+  "ProbeResults": [
+    {
+      "Container": {
+        "BitRate": 128208,
+        "Duration": 3.0,
+        "Format": "wave",
+        "Tracks": [
+          {
+            "AudioProperties": {
+              "BitDepth": 16,
+              "BitRate": 128000,
+              "Channels": 1,
+              "LanguageCode": "und",
+              "SampleRate": 8000
+            },
+            "Codec": "PCM",
+            "Duration": 3.0,
+            "Index": 1,
+            "TrackType": "audio"
+          }
+        ]
+      },
+      "Metadata": {
+        "ETag": "\"bdee238ad5b744c9cb50097db9a34ea1\"",
+        "FileSize": 48078,
+        "LastModified": "2026-10-11T14:56:37-04:00",
+        "MimeType": "audio/wave"
+      },
+      "TrackMappings": [
+        {
+          "AudioTrackIndexes": [1]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@cdl/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CDL database: drizzle schema, SQL migrations, repositories, Data API and PGlite drivers.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./pglite": "./src/pglite.ts",
+    "./synthetic": "./src/synthetic.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "db:generate": "drizzle-kit generate",
+    "seeds:generate": "tsx scripts/generate-coded-terms.ts",
+    "bench:search": "tsx scripts/bench-search.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@electric-sql/pglite-pgvector": "^0.0.9",
+    "aws-sdk-client-mock": "^4.1.0",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@aws-lambda-powertools/logger": "^2.36.0",
+    "@aws-sdk/client-rds-data": "^3.1148.0",
+    "@cdl/domain": "*",
+    "@smithy/types": "^4.19.0",
+    "drizzle-orm": "^0.45.4"
+  }
+}

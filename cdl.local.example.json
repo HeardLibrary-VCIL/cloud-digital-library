@@ -1,0 +1,9 @@
+{
+  "//": "Copy to cdl.local.json (gitignored) and fill in your own values; docs/deploying.md, \"Deploy to your own AWS account\". Drop ssoSession when the profile is not SSO. \"stages\" overrides any value for one stage, e.g. \"demo\": { \"profile\": \"...\" }. A stage's public site calls the Public API of the stage's deployed Edge stack (npm run deploy reads its outputs); only for another API add \"demo\": { \"publicSite\": { \"apiBaseUrl\": \"https://<host>/api/v1\" } }. \"private\" lists more strings check:private must never find in the repo, e.g. your distribution domains (npm run urls -- --stage <stage>) and names of people, partners or internal tools that must stay out of a public repository; placeholders like the ones below are ignored.",
+  "account": "<ACCOUNT_ID>",
+  "region": "us-east-1",
+  "profile": "<AWS_PROFILE>",
+  "ssoSession": "<SSO_SESSION>",
+  "stages": {},
+  "private": ["<PRIVATE_STRING>"]
+}

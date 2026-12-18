@@ -1,0 +1,545 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cdl:mods-profile:0.1.0",
+  "$comment": "Generated from packages/domain/src/profile.ts; do not edit. Rules JSON Schema cannot express (EDTF validity, exactly one primary title, rights URIs, XML-safe text) are enforced by validateRecord in @cdl/domain.",
+  "type": "object",
+  "properties": {
+    "titleInfo": {
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "title": "Title type",
+            "description": "Absent for the primary title",
+            "type": "string",
+            "enum": ["abbreviated", "translated", "alternative", "uniform"]
+          },
+          "nonSort": {
+            "title": "Non-sorting prefix",
+            "description": "e.g. The",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "title": "Title"
+          },
+          "subTitle": {
+            "title": "Subtitle",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "partNumber": {
+            "title": "Part number",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "partName": {
+            "title": "Part name",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        },
+        "required": ["title"],
+        "additionalProperties": false,
+        "title": "Title"
+      },
+      "title": "Titles"
+    },
+    "name": {
+      "title": "Names",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "title": "Name type",
+            "type": "string",
+            "enum": ["personal", "corporate", "conference", "family"]
+          },
+          "namePart": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "title": "Name",
+            "description": "Display form, e.g. Smith, Jane, 1850-1920"
+          },
+          "role": {
+            "title": "Roles",
+            "description": "MARC relator codes (id.loc.gov/vocabulary/relators)",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z]{3}$" }
+          },
+          "authority": {
+            "title": "Authority",
+            "description": "e.g. lcsh, naf, aat, tgn",
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "authorityURI": {
+            "title": "Authority URI",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^https?:\\/\\/\\S+$",
+            "format": "uri"
+          },
+          "valueURI": {
+            "title": "Value URI",
+            "description": "e.g. an id.loc.gov URI",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^https?:\\/\\/\\S+$",
+            "format": "uri"
+          }
+        },
+        "required": ["namePart"],
+        "additionalProperties": false,
+        "title": "Name"
+      }
+    },
+    "typeOfResource": {
+      "title": "Types of resource",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "text",
+          "cartographic",
+          "notated music",
+          "sound recording",
+          "sound recording-musical",
+          "sound recording-nonmusical",
+          "still image",
+          "moving image",
+          "three dimensional object",
+          "software, multimedia",
+          "mixed material"
+        ]
+      }
+    },
+    "genre": {
+      "title": "Genres",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "title": "Term"
+          },
+          "authority": {
+            "title": "Authority",
+            "description": "e.g. lcsh, naf, aat, tgn",
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "authorityURI": {
+            "title": "Authority URI",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^https?:\\/\\/\\S+$",
+            "format": "uri"
+          },
+          "valueURI": {
+            "title": "Value URI",
+            "description": "e.g. an id.loc.gov URI",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^https?:\\/\\/\\S+$",
+            "format": "uri"
+          }
+        },
+        "required": ["value"],
+        "additionalProperties": false,
+        "title": "Term"
+      }
+    },
+    "originInfo": {
+      "type": "object",
+      "properties": {
+        "dateCreated": {
+          "title": "Date created",
+          "type": "string",
+          "maxLength": 100,
+          "format": "edtf",
+          "description": "Extended Date/Time Format, levels 0 and 1"
+        },
+        "dateIssued": {
+          "title": "Date issued",
+          "type": "string",
+          "maxLength": 100,
+          "format": "edtf",
+          "description": "Extended Date/Time Format, levels 0 and 1"
+        },
+        "place": {
+          "title": "Places",
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": { "type": "string", "maxLength": 2000, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" }
+        },
+        "publisher": {
+          "title": "Publishers",
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": { "type": "string", "maxLength": 2000, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" }
+        },
+        "edition": {
+          "title": "Edition",
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "additionalProperties": false,
+      "title": "Origin"
+    },
+    "language": {
+      "title": "Languages",
+      "description": "ISO 639-2/B codes",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z]{3}$" }
+    },
+    "physicalDescription": {
+      "type": "object",
+      "properties": {
+        "extent": {
+          "title": "Extent",
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": { "type": "string", "maxLength": 2000, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" }
+        },
+        "form": {
+          "title": "Form",
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                "title": "Term"
+              },
+              "authority": {
+                "title": "Authority",
+                "description": "e.g. lcsh, naf, aat, tgn",
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+              },
+              "authorityURI": {
+                "title": "Authority URI",
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^https?:\\/\\/\\S+$",
+                "format": "uri"
+              },
+              "valueURI": {
+                "title": "Value URI",
+                "description": "e.g. an id.loc.gov URI",
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^https?:\\/\\/\\S+$",
+                "format": "uri"
+              }
+            },
+            "required": ["value"],
+            "additionalProperties": false,
+            "title": "Term"
+          }
+        },
+        "internetMediaType": {
+          "title": "Internet media types",
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z]+\\/[a-z0-9.+-]+$" }
+        },
+        "digitalOrigin": {
+          "title": "Digital origin",
+          "type": "string",
+          "enum": [
+            "born digital",
+            "reformatted digital",
+            "digitized microfilm",
+            "digitized other analog"
+          ]
+        },
+        "note": {
+          "title": "Physical description notes",
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": { "type": "string", "maxLength": 20000, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" }
+        }
+      },
+      "additionalProperties": false,
+      "title": "Physical description"
+    },
+    "abstract": {
+      "title": "Abstracts",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": { "type": "string", "maxLength": 20000, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" }
+    },
+    "note": {
+      "title": "Notes",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "title": "Note type",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 20000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "title": "Note"
+          }
+        },
+        "required": ["value"],
+        "additionalProperties": false,
+        "title": "Note"
+      }
+    },
+    "subject": {
+      "title": "Subjects",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["topic", "geographic", "temporal", "name"],
+            "title": "Subject kind"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "title": "Subject"
+          },
+          "nameType": {
+            "title": "Name type (name subjects)",
+            "type": "string",
+            "enum": ["personal", "corporate", "conference", "family"]
+          },
+          "authority": {
+            "title": "Authority",
+            "description": "e.g. lcsh, naf, aat, tgn",
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "authorityURI": {
+            "title": "Authority URI",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^https?:\\/\\/\\S+$",
+            "format": "uri"
+          },
+          "valueURI": {
+            "title": "Value URI",
+            "description": "e.g. an id.loc.gov URI",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^https?:\\/\\/\\S+$",
+            "format": "uri"
+          }
+        },
+        "required": ["kind", "value"],
+        "additionalProperties": false,
+        "title": "Subject",
+        "description": "One heading component per subject"
+      }
+    },
+    "relatedItem": {
+      "title": "Related items",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["host"], "title": "Relation" },
+          "title": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "title": "Title"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "url": {
+            "title": "URL",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^https?:\\/\\/\\S+$",
+            "format": "uri"
+          }
+        },
+        "required": ["type", "title"],
+        "additionalProperties": false,
+        "title": "Related item",
+        "description": "The host collection or finding aid"
+      }
+    },
+    "identifier": {
+      "title": "Identifiers",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "title": "Identifier type",
+            "description": "e.g. local, uri",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "title": "Identifier"
+          }
+        },
+        "required": ["value"],
+        "additionalProperties": false,
+        "title": "Identifier"
+      }
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "physicalLocation": {
+          "title": "Physical location",
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "shelfLocator": {
+          "title": "Shelf locator",
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "url": {
+          "title": "URLs",
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^https?:\\/\\/\\S+$",
+                "format": "uri",
+                "title": "URL"
+              },
+              "usage": { "title": "Usage", "type": "string", "enum": ["primary"] },
+              "access": {
+                "title": "Access",
+                "type": "string",
+                "enum": ["preview", "raw object", "object in context"]
+              },
+              "note": {
+                "title": "URL note",
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              }
+            },
+            "required": ["value"],
+            "additionalProperties": false,
+            "title": "URL"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "title": "Location"
+    },
+    "accessCondition": {
+      "title": "Access conditions",
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["use and reproduction", "restriction on access"],
+            "title": "Access condition type"
+          },
+          "value": {
+            "title": "Statement",
+            "type": "string",
+            "maxLength": 20000,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "uri": {
+            "title": "Rights URI",
+            "description": "rightsstatements.org or creativecommons.org URI",
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^https?:\\/\\/\\S+$",
+            "format": "uri"
+          }
+        },
+        "required": ["type"],
+        "additionalProperties": false,
+        "title": "Access condition"
+      }
+    }
+  },
+  "required": ["titleInfo"],
+  "additionalProperties": false,
+  "title": "CU MODS profile 0.1.0",
+  "description": "Descriptive metadata for a Cloud Digital Library work: a JSON view of a MODS 3.8 subset."
+}

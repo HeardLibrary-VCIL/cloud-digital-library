@@ -1,0 +1,21 @@
+# gitleaks configuration (CI: .github/workflows/privacy.yml). The default rules, plus the
+# documented placeholders and two recorded fixtures that look like keys but are not.
+title = "Cloud Digital Library"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documented placeholders (README, ADR 0038): AWS's example account ids and CloudFront domain"
+regexes = [
+  '''\b123456789012\b''',
+  '''\b111122223333\b''',
+  '''\bd111111abcdef8\.cloudfront\.net\b''',
+]
+
+[[allowlists]]
+description = "Recorded MediaConvert jobs: ClientRequestToken is the job's idempotency UUID"
+condition = "AND"
+paths = ['''(^|/)packages/ingest/test/fixtures/recorded/mediaconvert-job-tiny-(mp4|wav)\.json$''']
+regexTarget = "line"
+regexes = ['''"ClientRequestToken": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"''']

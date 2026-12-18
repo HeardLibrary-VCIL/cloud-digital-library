@@ -1,0 +1,51 @@
+{
+  "scheme": "license",
+  "source": {
+    "name": "Creative Commons license metadata (RDF at each license URI)",
+    "url": "https://creativecommons.org/licenses/",
+    "license": "Facts (license names and URIs); CC marks are trademarks of Creative Commons",
+    "retrieved": "2026-10-09"
+  },
+  "terms": [
+    {
+      "id": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "code": "cc0",
+      "label": "CC0 1.0 Universal"
+    },
+    {
+      "id": "http://creativecommons.org/publicdomain/mark/1.0/",
+      "code": "pdm",
+      "label": "Public Domain Mark 1.0 Universal"
+    },
+    {
+      "id": "http://creativecommons.org/licenses/by/4.0/",
+      "code": "by",
+      "label": "Attribution 4.0 International (CC BY 4.0)"
+    },
+    {
+      "id": "http://creativecommons.org/licenses/by-sa/4.0/",
+      "code": "by-sa",
+      "label": "Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)"
+    },
+    {
+      "id": "http://creativecommons.org/licenses/by-nd/4.0/",
+      "code": "by-nd",
+      "label": "Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)"
+    },
+    {
+      "id": "http://creativecommons.org/licenses/by-nc/4.0/",
+      "code": "by-nc",
+      "label": "Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)"
+    },
+    {
+      "id": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "code": "by-nc-sa",
+      "label": "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)"
+    },
+    {
+      "id": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+      "code": "by-nc-nd",
+      "label": "Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)"
+    }
+  ]
+}

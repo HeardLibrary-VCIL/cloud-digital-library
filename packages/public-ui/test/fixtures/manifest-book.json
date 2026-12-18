@@ -1,0 +1,369 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c",
+  "type": "Manifest",
+  "label": { "none": ["Little Jack Rabbit's big blue book"] },
+  "metadata": [
+    { "label": { "en": ["Name"] }, "value": { "none": ["Cory, David, 1872-1966 (author)"] } },
+    { "label": { "en": ["Date issued"] }, "value": { "none": ["1924"] } },
+    { "label": { "en": ["Publisher"] }, "value": { "none": ["Grosset & Dunlap"] } },
+    { "label": { "en": ["Place of origin"] }, "value": { "none": ["New York"] } },
+    { "label": { "en": ["Type"] }, "value": { "none": ["text"] } },
+    { "label": { "en": ["Genre"] }, "value": { "none": ["Juvenile literature"] } },
+    {
+      "label": { "en": ["Subject"] },
+      "value": { "none": ["Animals--Juvenile fiction", "Rabbits--Juvenile fiction"] }
+    },
+    { "label": { "en": ["Language"] }, "value": { "none": ["English"] } },
+    {
+      "label": { "en": ["Extent"] },
+      "value": {
+        "none": ["x, 277 pages, frontispiece (portrait), illustrations, color plates ; 23 cm"]
+      }
+    },
+    {
+      "label": { "en": ["Physical location"] },
+      "value": { "none": ["Library of Congress General Collections"] }
+    },
+    { "label": { "en": ["Shelf locator"] }, "value": { "none": ["PZ10.3.C819 Lj"] } },
+    { "label": { "en": ["Identifier"] }, "value": { "none": ["RBK-0002", "24012451 (lccn)"] } },
+    { "label": { "en": ["Collection"] }, "value": { "none": ["Children's Books, 1900-1924"] } },
+    { "label": { "en": ["Rights"] }, "value": { "none": ["No Copyright - United States"] } }
+  ],
+  "requiredStatement": {
+    "label": { "en": ["Rights"] },
+    "value": {
+      "none": [
+        "No known restrictions; no copyright renewal found (Library of Congress rights advisory)."
+      ]
+    }
+  },
+  "rights": "http://rightsstatements.org/vocab/NoC-US/1.0/",
+  "navDate": "1924-01-01T00:00:00Z",
+  "behavior": ["paged"],
+  "thumbnail": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bdf-a65b-3098a06d7215/full/!300,300/0/default.jpg",
+      "type": "Image",
+      "format": "image/jpeg",
+      "service": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bdf-a65b-3098a06d7215",
+          "type": "ImageService3",
+          "profile": "level2"
+        }
+      ]
+    }
+  ],
+  "seeAlso": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/works/01a12249-05fb-779e-bb90-84fa9661c32c",
+      "type": "Dataset",
+      "format": "application/json",
+      "label": { "en": ["Work record (Cloud Digital Library Public API)"] }
+    }
+  ],
+  "partOf": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/collections/01a12249-b0bc-71a7-bfeb-8f07c2f63fb2",
+      "type": "Collection",
+      "label": { "none": ["Children's Books, 1900-1924"] }
+    }
+  ],
+  "items": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-7bdf-a65b-3098a06d7215",
+      "type": "Canvas",
+      "label": { "none": ["Front cover"] },
+      "width": 2117,
+      "height": 3000,
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bdf-a65b-3098a06d7215/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bdf-a65b-3098a06d7215",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-7bdf-a65b-3098a06d7215/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-7bdf-a65b-3098a06d7215/page/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bdf-a65b-3098a06d7215/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 2117,
+                "height": 3000,
+                "service": [
+                  {
+                    "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bdf-a65b-3098a06d7215",
+                    "type": "ImageService3",
+                    "profile": "level2"
+                  }
+                ]
+              },
+              "target": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-7bdf-a65b-3098a06d7215"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-7bd5-b7bf-33fb56899b28",
+      "type": "Canvas",
+      "label": { "none": ["Front endpaper"] },
+      "width": 2126,
+      "height": 3000,
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bd5-b7bf-33fb56899b28/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bd5-b7bf-33fb56899b28",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-7bd5-b7bf-33fb56899b28/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-7bd5-b7bf-33fb56899b28/page/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bd5-b7bf-33fb56899b28/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 2126,
+                "height": 3000,
+                "service": [
+                  {
+                    "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-7bd5-b7bf-33fb56899b28",
+                    "type": "ImageService3",
+                    "profile": "level2"
+                  }
+                ]
+              },
+              "target": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-7bd5-b7bf-33fb56899b28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-74d3-8b12-9a5f407ceb8d",
+      "type": "Canvas",
+      "label": { "none": ["Frontispiece: portrait of the author"] },
+      "width": 1988,
+      "height": 3000,
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-74d3-8b12-9a5f407ceb8d/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-74d3-8b12-9a5f407ceb8d",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-74d3-8b12-9a5f407ceb8d/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-74d3-8b12-9a5f407ceb8d/page/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-74d3-8b12-9a5f407ceb8d/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 1988,
+                "height": 3000,
+                "service": [
+                  {
+                    "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063c-74d3-8b12-9a5f407ceb8d",
+                    "type": "ImageService3",
+                    "profile": "level2"
+                  }
+                ]
+              },
+              "target": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063c-74d3-8b12-9a5f407ceb8d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-7eaf-8deb-a5ec9cd61d40",
+      "type": "Canvas",
+      "label": { "none": ["Title page"] },
+      "width": 1988,
+      "height": 3000,
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-7eaf-8deb-a5ec9cd61d40/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-7eaf-8deb-a5ec9cd61d40",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-7eaf-8deb-a5ec9cd61d40/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-7eaf-8deb-a5ec9cd61d40/page/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-7eaf-8deb-a5ec9cd61d40/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 1988,
+                "height": 3000,
+                "service": [
+                  {
+                    "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-7eaf-8deb-a5ec9cd61d40",
+                    "type": "ImageService3",
+                    "profile": "level2"
+                  }
+                ]
+              },
+              "target": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-7eaf-8deb-a5ec9cd61d40"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-79f4-8415-c95cd1b27849",
+      "type": "Canvas",
+      "label": { "none": ["To the grown-ups"] },
+      "width": 1988,
+      "height": 3000,
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-79f4-8415-c95cd1b27849/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-79f4-8415-c95cd1b27849",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-79f4-8415-c95cd1b27849/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-79f4-8415-c95cd1b27849/page/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-79f4-8415-c95cd1b27849/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 1988,
+                "height": 3000,
+                "service": [
+                  {
+                    "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-79f4-8415-c95cd1b27849",
+                    "type": "ImageService3",
+                    "profile": "level2"
+                  }
+                ]
+              },
+              "target": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-79f4-8415-c95cd1b27849"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-7224-b1c0-5ad65a5486c9",
+      "type": "Canvas",
+      "label": { "none": ["List of bunny tales"] },
+      "width": 1988,
+      "height": 3000,
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-7224-b1c0-5ad65a5486c9/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-7224-b1c0-5ad65a5486c9",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-7224-b1c0-5ad65a5486c9/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-7224-b1c0-5ad65a5486c9/page/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-7224-b1c0-5ad65a5486c9/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 1988,
+                "height": 3000,
+                "service": [
+                  {
+                    "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-063d-7224-b1c0-5ad65a5486c9",
+                    "type": "ImageService3",
+                    "profile": "level2"
+                  }
+                ]
+              },
+              "target": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05fb-779e-bb90-84fa9661c32c/canvas/01a12249-063d-7224-b1c0-5ad65a5486c9"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

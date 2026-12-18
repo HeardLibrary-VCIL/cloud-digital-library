@@ -1,0 +1,23 @@
+{
+  "name": "@cdl/importers",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Converters from other systems' metadata exports to CDL ingest sheets: LUNA (MODS-based) CSV exports to the MODS profile.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "luna": "tsx scripts/luna.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cdl/db": "*",
+    "@cdl/domain": "*",
+    "@cdl/ingest": "*",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
+    "xmllint-wasm": "^5.3.0"
+  }
+}

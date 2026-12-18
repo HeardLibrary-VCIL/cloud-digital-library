@@ -1,0 +1,75 @@
+{
+  "name": "cloud-digital-library",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cloud Digital Library: one serverless AWS CDK app (Aurora PostgreSQL, S3, IIIF, Step Functions, HTTP APIs).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "infra",
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "eslint --max-warnings 0 .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:integration": "scripts/test-integration.sh",
+    "test:e2e": "scripts/test-e2e.sh",
+    "test:public-site": "playwright test --config tests/public-site/playwright.config.ts",
+    "test:pull-out": "npm run pull-out -w @cdl/public-ui",
+    "synth": "npm run synth --workspace infra",
+    "audit": "npm audit --audit-level=high",
+    "verify": "npm run check:private && npm run lint && npm run format:check && npm run typecheck && npm run test && npm run synth && npm run audit && npm run test:pull-out",
+    "check:private": "node scripts/check-private.mjs",
+    "deploy": "scripts/deploy.sh",
+    "destroy": "scripts/destroy.sh",
+    "demo": "tsx scripts/seed-demo.ts",
+    "urls": "tsx scripts/stage-urls.ts",
+    "embed:backfill": "tsx scripts/embed-backfill.ts",
+    "search:rebuild": "tsx scripts/search-rebuild.ts",
+    "search:relevance": "tsx scripts/search-relevance.ts",
+    "hooks:install": "lefthook install"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-cloudformation": "^3.1148.0",
+    "@aws-sdk/client-cloudwatch-logs": "^3.1148.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1148.0",
+    "@aws-sdk/client-lambda": "^3.1148.0",
+    "@aws-sdk/client-rds": "^3.1148.0",
+    "@aws-sdk/client-rds-data": "^3.1148.0",
+    "@aws-sdk/client-s3": "^3.1148.0",
+    "@aws-sdk/client-sfn": "^3.1148.0",
+    "@aws-sdk/credential-providers": "^3.1148.0",
+    "@axe-core/playwright": "^4.13.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.64.0",
+    "@types/node": "^24.19.1",
+    "eslint": "^10.12.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "lefthook": "^2.2.1",
+    "prettier": "^3.9.9",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.71.1",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3"
+  },
+  "allowScripts": {
+    "lefthook": false,
+    "esbuild": false,
+    "fsevents": false
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.2"
+    }
+  }
+}

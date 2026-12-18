@@ -1,0 +1,12 @@
+{
+  "stages": {
+    "demo": {
+      "site": "../packages/public-ui/examples/demo.site.json",
+      "previewFileSetId": "01a12249-063a-7709-8777-93e01a4c9442"
+    },
+    "share": {
+      "site": "../packages/public-ui/examples/share.site.json",
+      "previewFileSetId": "01a130f0-b887-745d-911e-01d269ba806d"
+    }
+  }
+}

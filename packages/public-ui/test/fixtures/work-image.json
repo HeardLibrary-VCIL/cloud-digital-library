@@ -1,0 +1,62 @@
+{
+  "id": "01a12249-05f5-7cc7-b251-57498c1ac822",
+  "accessionNumber": "PHC-0001",
+  "title": "Boulder, Colorado",
+  "workType": "image",
+  "behavior": "individuals",
+  "yearStart": 1900,
+  "yearEnd": 1900,
+  "representativeFileSetId": "01a12249-0639-77c9-bad3-66b1f7555f92",
+  "collections": [
+    {
+      "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+      "slug": "colorado-photochroms",
+      "title": "Colorado in Photochrom, 1898-1905"
+    }
+  ],
+  "mods": {
+    "name": [{ "role": ["pht"], "type": "corporate", "namePart": "Detroit Photographic Co." }],
+    "genre": [
+      { "value": "Panoramic views", "authority": "gmgpc" },
+      { "value": "Photochrom prints", "authority": "gmgpc" }
+    ],
+    "subject": [
+      { "kind": "topic", "value": "Mountains", "authority": "lctgm" },
+      { "kind": "topic", "value": "Cities & towns", "authority": "lctgm" },
+      { "kind": "geographic", "value": "Boulder (Colo.)", "authority": "naf" }
+    ],
+    "location": {
+      "url": [{ "value": "https://www.loc.gov/item/2008679706/", "access": "object in context" }],
+      "shelfLocator": "LOT 13923, no. 497",
+      "physicalLocation": "Library of Congress Prints and Photographs Division"
+    },
+    "titleInfo": [{ "title": "Boulder, Colorado" }],
+    "identifier": [
+      { "type": "lccn", "value": "2008679706" },
+      { "type": "local", "value": "LC-DIG-ppmsca-18305" }
+    ],
+    "originInfo": {
+      "place": ["Detroit, Mich."],
+      "publisher": ["Detroit Photographic Co."],
+      "dateCreated": "1900"
+    },
+    "relatedItem": [
+      {
+        "url": "http://hdl.loc.gov/loc.pnp/pp.pgz",
+        "type": "host",
+        "title": "Photochrom Print Collection (Library of Congress)"
+      }
+    ],
+    "typeOfResource": ["still image"],
+    "accessCondition": [
+      {
+        "uri": "http://rightsstatements.org/vocab/NoC-US/1.0/",
+        "type": "use and reproduction",
+        "value": "No known restrictions on publication."
+      }
+    ],
+    "physicalDescription": { "extent": ["1 photomechanical print : photochrom, color"] }
+  },
+  "profileVersion": "0.1.0",
+  "updatedAt": "2026-10-09T20:09:58.711Z"
+}

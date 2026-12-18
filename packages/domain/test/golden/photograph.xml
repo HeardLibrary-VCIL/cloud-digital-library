@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mods xmlns="http://www.loc.gov/mods/v3" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/mods/v3 https://www.loc.gov/standards/mods/v3/mods-3-8.xsd" version="3.8">
+  <titleInfo>
+    <nonSort>The</nonSort>
+    <title>Flatirons from Chautauqua</title>
+    <subTitle>Boulder, Colorado</subTitle>
+  </titleInfo>
+  <titleInfo type="alternative">
+    <title>Chautauqua meadow and the Flatirons</title>
+  </titleInfo>
+  <name type="personal" authority="naf" authorityURI="http://id.loc.gov/authorities/names" valueURI="https://example.org/authorities/names/n0000001">
+    <namePart>Example, Jane Q., 1850-1920</namePart>
+    <role>
+      <roleTerm type="code" authority="marcrelator" authorityURI="http://id.loc.gov/vocabulary/relators" valueURI="http://id.loc.gov/vocabulary/relators/pht">pht</roleTerm>
+    </role>
+  </name>
+  <name type="corporate">
+    <namePart>Example Photo Company</namePart>
+    <role>
+      <roleTerm type="code" authority="marcrelator" authorityURI="http://id.loc.gov/vocabulary/relators" valueURI="http://id.loc.gov/vocabulary/relators/pbl">pbl</roleTerm>
+    </role>
+    <role>
+      <roleTerm type="code" authority="marcrelator" authorityURI="http://id.loc.gov/vocabulary/relators" valueURI="http://id.loc.gov/vocabulary/relators/dst">dst</roleTerm>
+    </role>
+  </name>
+  <typeOfResource>still image</typeOfResource>
+  <genre authority="aat" valueURI="https://example.org/aat/300000001">photographs</genre>
+  <originInfo>
+    <place>
+      <placeTerm type="text">Boulder (Colo.)</placeTerm>
+    </place>
+    <publisher>Example Photo Company</publisher>
+    <dateCreated encoding="edtf" keyDate="yes">1898~</dateCreated>
+  </originInfo>
+  <physicalDescription>
+    <form authority="aat">gelatin silver prints</form>
+    <extent>1 photographic print : gelatin silver ; 20 x 25 cm</extent>
+    <internetMediaType>image/tiff</internetMediaType>
+    <digitalOrigin>reformatted digital</digitalOrigin>
+  </physicalDescription>
+  <abstract>View west across the meadow toward the Flatirons, with the dining hall at left.</abstract>
+  <note type="ownership">Gift of the Example family, 1975.</note>
+  <note>Synthetic record for tests; not a CU catalog record.</note>
+  <subject authority="lcsh" authorityURI="http://id.loc.gov/authorities/subjects" valueURI="https://example.org/authorities/subjects/sh0000001">
+    <topic>Mountains</topic>
+  </subject>
+  <subject authority="lcsh">
+    <geographic>Flatirons (Colo.)</geographic>
+  </subject>
+  <subject authority="naf">
+    <name type="corporate">
+      <namePart>Colorado Chautauqua</namePart>
+    </name>
+  </subject>
+  <subject>
+    <temporal>1890-1899</temporal>
+  </subject>
+  <relatedItem type="host">
+    <titleInfo>
+      <title>Example Photograph Collection</title>
+    </titleInfo>
+    <identifier>COU:123</identifier>
+    <location>
+      <url>https://example.org/findingaids/cou-123</url>
+    </location>
+  </relatedItem>
+  <identifier type="local">ex-photo-0001</identifier>
+  <identifier type="uri">https://example.org/works/ex-photo-0001</identifier>
+  <location>
+    <physicalLocation>University of Colorado Boulder Libraries</physicalLocation>
+    <shelfLocator>Box 3, Folder 12</shelfLocator>
+    <url usage="primary" access="object in context">https://example.org/works/ex-photo-0001</url>
+  </location>
+  <accessCondition type="use and reproduction" xlink:href="http://rightsstatements.org/vocab/NoC-US/1.0/">No Copyright - United States</accessCondition>
+</mods>

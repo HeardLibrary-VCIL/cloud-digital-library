@@ -1,0 +1,40 @@
+{
+  "name": "@cdl/admin-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CDL Admin API: Hono on Lambda behind an HTTP API JWT authorizer; emits openapi/admin.json.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "emit-openapi": "tsx scripts/emit-openapi.ts"
+  },
+  "dependencies": {
+    "@aws-lambda-powertools/logger": "^2.36.0",
+    "@aws-sdk/client-lambda": "^3.1148.0",
+    "@aws-sdk/client-s3": "^3.1148.0",
+    "@aws-sdk/client-sfn": "^3.1148.0",
+    "@aws-sdk/s3-request-presigner": "^3.1148.0",
+    "@cdl/db": "*",
+    "@cdl/domain": "*",
+    "@cdl/events": "*",
+    "@cdl/ingest": "*",
+    "@cdl/metadata-jobs": "*",
+    "@hono/aws-lambda": "^1.0.1",
+    "@hono/zod-openapi": "^1.6.3",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.13",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/aws-lambda": "^8.10.164",
+    "ajv": "^8.20.0",
+    "aws-sdk-client-mock": "^4.1.0",
+    "csv-parse": "^7.0.3",
+    "esbuild": "^0.28.2"
+  }
+}

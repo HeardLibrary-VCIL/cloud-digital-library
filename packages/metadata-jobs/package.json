@@ -1,0 +1,33 @@
+{
+  "name": "@cdl/metadata-jobs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CDL metadata jobs: CSV and MODS zip exports, CSV metadata re-import with per-row errors (the metadata-jobs Lambda).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./layout": "./src/layout.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aws-lambda-powertools/logger": "^2.36.0",
+    "@aws-sdk/client-s3": "^3.1148.0",
+    "@cdl/db": "*",
+    "@cdl/domain": "*",
+    "@cdl/events": "*",
+    "csv-stringify": "^6.9.0",
+    "fflate": "^0.8.3",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/aws-lambda": "^8.10.164",
+    "aws-sdk-client-mock": "^4.1.0",
+    "csv-parse": "^7.0.3",
+    "esbuild": "^0.28.2",
+    "fast-check": "^4.10.2"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@cdl/infra",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Cloud Digital Library CDK app: one app, one set of stacks per stage.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "cdk": "cdk",
+    "synth": "node scripts/synth-all.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "aws-cdk": "^2.1145.0",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.273.0",
+    "cdk-nag": "^3.0.2",
+    "constructs": "^10.8.1"
+  }
+}

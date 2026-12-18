@@ -1,0 +1,128 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05f5-7cc7-b251-57498c1ac822",
+  "type": "Manifest",
+  "label": { "none": ["Boulder, Colorado"] },
+  "metadata": [
+    {
+      "label": { "en": ["Name"] },
+      "value": { "none": ["Detroit Photographic Co. (photographer)"] }
+    },
+    { "label": { "en": ["Date created"] }, "value": { "none": ["1900"] } },
+    { "label": { "en": ["Publisher"] }, "value": { "none": ["Detroit Photographic Co."] } },
+    { "label": { "en": ["Place of origin"] }, "value": { "none": ["Detroit, Mich."] } },
+    { "label": { "en": ["Type"] }, "value": { "none": ["still image"] } },
+    { "label": { "en": ["Genre"] }, "value": { "none": ["Panoramic views", "Photochrom prints"] } },
+    { "label": { "en": ["Subject"] }, "value": { "none": ["Mountains", "Cities & towns"] } },
+    { "label": { "en": ["Place"] }, "value": { "none": ["Boulder (Colo.)"] } },
+    {
+      "label": { "en": ["Extent"] },
+      "value": { "none": ["1 photomechanical print : photochrom, color"] }
+    },
+    {
+      "label": { "en": ["Part of"] },
+      "value": { "none": ["Photochrom Print Collection (Library of Congress)"] }
+    },
+    {
+      "label": { "en": ["Physical location"] },
+      "value": { "none": ["Library of Congress Prints and Photographs Division"] }
+    },
+    { "label": { "en": ["Shelf locator"] }, "value": { "none": ["LOT 13923, no. 497"] } },
+    {
+      "label": { "en": ["Identifier"] },
+      "value": { "none": ["PHC-0001", "2008679706 (lccn)", "LC-DIG-ppmsca-18305 (local)"] }
+    },
+    {
+      "label": { "en": ["Collection"] },
+      "value": { "none": ["Colorado in Photochrom, 1898-1905"] }
+    },
+    { "label": { "en": ["Rights"] }, "value": { "none": ["No Copyright - United States"] } }
+  ],
+  "requiredStatement": {
+    "label": { "en": ["Rights"] },
+    "value": { "none": ["No known restrictions on publication."] }
+  },
+  "rights": "http://rightsstatements.org/vocab/NoC-US/1.0/",
+  "navDate": "1900-01-01T00:00:00Z",
+  "behavior": ["individuals"],
+  "thumbnail": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-0639-77c9-bad3-66b1f7555f92/full/!300,300/0/default.jpg",
+      "type": "Image",
+      "format": "image/jpeg",
+      "service": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-0639-77c9-bad3-66b1f7555f92",
+          "type": "ImageService3",
+          "profile": "level2"
+        }
+      ]
+    }
+  ],
+  "seeAlso": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/works/01a12249-05f5-7cc7-b251-57498c1ac822",
+      "type": "Dataset",
+      "format": "application/json",
+      "label": { "en": ["Work record (Cloud Digital Library Public API)"] }
+    }
+  ],
+  "partOf": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/collections/01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+      "type": "Collection",
+      "label": { "none": ["Colorado in Photochrom, 1898-1905"] }
+    }
+  ],
+  "items": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05f5-7cc7-b251-57498c1ac822/canvas/01a12249-0639-77c9-bad3-66b1f7555f92",
+      "type": "Canvas",
+      "label": { "none": ["Print"] },
+      "width": 3000,
+      "height": 913,
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-0639-77c9-bad3-66b1f7555f92/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-0639-77c9-bad3-66b1f7555f92",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05f5-7cc7-b251-57498c1ac822/canvas/01a12249-0639-77c9-bad3-66b1f7555f92/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05f5-7cc7-b251-57498c1ac822/canvas/01a12249-0639-77c9-bad3-66b1f7555f92/page/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-0639-77c9-bad3-66b1f7555f92/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3000,
+                "height": 913,
+                "service": [
+                  {
+                    "id": "https://d111111abcdef8.cloudfront.net/iiif/3/01a12249-0639-77c9-bad3-66b1f7555f92",
+                    "type": "ImageService3",
+                    "profile": "level2"
+                  }
+                ]
+              },
+              "target": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/01a12249-05f5-7cc7-b251-57498c1ac822/canvas/01a12249-0639-77c9-bad3-66b1f7555f92"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

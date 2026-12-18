@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mods xmlns="http://www.loc.gov/mods/v3" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/mods/v3 https://www.loc.gov/standards/mods/v3/mods-3-8.xsd" version="3.8">
+  <titleInfo>
+    <title>Letter to Mary &lt;draft&gt; &amp; notes</title>
+    <partNumber>Part 1</partNumber>
+    <partName>Pages 1|2; recto</partName>
+  </titleInfo>
+  <name type="personal">
+    <namePart>Writer, Alex</namePart>
+    <role>
+      <roleTerm type="code" authority="marcrelator" authorityURI="http://id.loc.gov/vocabulary/relators" valueURI="http://id.loc.gov/vocabulary/relators/aut">aut</roleTerm>
+    </role>
+    <role>
+      <roleTerm type="code" authority="marcrelator" authorityURI="http://id.loc.gov/vocabulary/relators" valueURI="http://id.loc.gov/vocabulary/relators/crp">crp</roleTerm>
+    </role>
+  </name>
+  <name type="personal">
+    <namePart>Reader, Mary</namePart>
+    <role>
+      <roleTerm type="code" authority="marcrelator" authorityURI="http://id.loc.gov/vocabulary/relators" valueURI="http://id.loc.gov/vocabulary/relators/rcp">rcp</roleTerm>
+    </role>
+  </name>
+  <typeOfResource>text</typeOfResource>
+  <genre authority="aat">letters (correspondence)</genre>
+  <originInfo>
+    <place>
+      <placeTerm type="text">Denver (Colo.)</placeTerm>
+    </place>
+    <place>
+      <placeTerm type="text">Fort Collins (Colo.)</placeTerm>
+    </place>
+    <dateCreated encoding="edtf" keyDate="yes">1918-04/1918-06</dateCreated>
+  </originInfo>
+  <language>
+    <languageTerm type="code" authority="iso639-2b">eng</languageTerm>
+  </language>
+  <language>
+    <languageTerm type="code" authority="iso639-2b">spa</languageTerm>
+  </language>
+  <physicalDescription>
+    <extent>2 leaves</extent>
+    <note>Pencil; water damage on leaf 2.</note>
+  </physicalDescription>
+  <abstract>Writes about the "Spanish" flu, prices (5¢ → 10¢) and a path C:\letters\1918.
+Second paragraph: ünïcödé, 日本語, emoji 🏔️.</abstract>
+  <note type="statement of responsibility">Transcribed by staff | reviewed; 2026</note>
+  <subject authority="lcsh">
+    <topic>Influenza Epidemic, 1918-1919</topic>
+  </subject>
+  <subject>
+    <geographic>Denver (Colo.)</geographic>
+  </subject>
+  <identifier type="local">ex-letter-0002</identifier>
+  <accessCondition type="use and reproduction" xlink:href="http://rightsstatements.org/vocab/InC-EDU/1.0/"/>
+  <accessCondition type="restriction on access">Leaf 2 is fragile; view the digital copy.</accessCondition>
+</mods>

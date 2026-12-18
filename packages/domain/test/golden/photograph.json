@@ -1,0 +1,83 @@
+{
+  "titleInfo": [
+    { "nonSort": "The", "title": "Flatirons from Chautauqua", "subTitle": "Boulder, Colorado" },
+    { "type": "alternative", "title": "Chautauqua meadow and the Flatirons" }
+  ],
+  "name": [
+    {
+      "type": "personal",
+      "namePart": "Example, Jane Q., 1850-1920",
+      "role": ["pht"],
+      "authority": "naf",
+      "authorityURI": "http://id.loc.gov/authorities/names",
+      "valueURI": "https://example.org/authorities/names/n0000001"
+    },
+    { "type": "corporate", "namePart": "Example Photo Company", "role": ["pbl", "dst"] }
+  ],
+  "typeOfResource": ["still image"],
+  "genre": [
+    {
+      "value": "photographs",
+      "authority": "aat",
+      "valueURI": "https://example.org/aat/300000001"
+    }
+  ],
+  "originInfo": {
+    "dateCreated": "1898~",
+    "place": ["Boulder (Colo.)"],
+    "publisher": ["Example Photo Company"]
+  },
+  "physicalDescription": {
+    "extent": ["1 photographic print : gelatin silver ; 20 x 25 cm"],
+    "form": [{ "value": "gelatin silver prints", "authority": "aat" }],
+    "internetMediaType": ["image/tiff"],
+    "digitalOrigin": "reformatted digital"
+  },
+  "abstract": ["View west across the meadow toward the Flatirons, with the dining hall at left."],
+  "note": [
+    { "type": "ownership", "value": "Gift of the Example family, 1975." },
+    { "value": "Synthetic record for tests; not a CU catalog record." }
+  ],
+  "subject": [
+    {
+      "kind": "topic",
+      "value": "Mountains",
+      "authority": "lcsh",
+      "authorityURI": "http://id.loc.gov/authorities/subjects",
+      "valueURI": "https://example.org/authorities/subjects/sh0000001"
+    },
+    { "kind": "geographic", "value": "Flatirons (Colo.)", "authority": "lcsh" },
+    { "kind": "name", "nameType": "corporate", "value": "Colorado Chautauqua", "authority": "naf" },
+    { "kind": "temporal", "value": "1890-1899" }
+  ],
+  "relatedItem": [
+    {
+      "type": "host",
+      "title": "Example Photograph Collection",
+      "identifier": "COU:123",
+      "url": "https://example.org/findingaids/cou-123"
+    }
+  ],
+  "identifier": [
+    { "type": "local", "value": "ex-photo-0001" },
+    { "type": "uri", "value": "https://example.org/works/ex-photo-0001" }
+  ],
+  "location": {
+    "physicalLocation": "University of Colorado Boulder Libraries",
+    "shelfLocator": "Box 3, Folder 12",
+    "url": [
+      {
+        "value": "https://example.org/works/ex-photo-0001",
+        "usage": "primary",
+        "access": "object in context"
+      }
+    ]
+  },
+  "accessCondition": [
+    {
+      "type": "use and reproduction",
+      "value": "No Copyright - United States",
+      "uri": "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    }
+  ]
+}

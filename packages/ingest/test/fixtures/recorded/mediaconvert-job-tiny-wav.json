@@ -1,0 +1,127 @@
+{
+  "Job": {
+    "AccelerationSettings": {
+      "Mode": "DISABLED"
+    },
+    "AccelerationStatus": "NOT_APPLICABLE",
+    "Arn": "arn:aws:mediaconvert:us-east-1:123456789012:jobs/1791745341353-tqhcfe",
+    "BillingTagsSource": "JOB",
+    "ClientRequestToken": "6cd19e5a-161d-48a4-a182-8be2303c2ce4",
+    "CreatedAt": "2026-10-11T15:02:21-04:00",
+    "Id": "1791745341353-tqhcfe",
+    "Messages": {
+      "Info": [],
+      "Warning": []
+    },
+    "OutputGroupDetails": [
+      {
+        "OutputDetails": [
+          {
+            "DurationInMs": 3033
+          },
+          {
+            "DurationInMs": 3033
+          }
+        ]
+      }
+    ],
+    "Priority": 0,
+    "Queue": "arn:aws:mediaconvert:us-east-1:123456789012:queues/Default",
+    "Role": "arn:aws:iam::123456789012:role/cdl-s16b-t0-mediaconvert",
+    "Settings": {
+      "Inputs": [
+        {
+          "AudioSelectors": {
+            "Audio Selector 1": {
+              "DefaultSelection": "DEFAULT"
+            }
+          },
+          "FileInput": "s3://cdl-demo-ingest-123456789012/batches/s16b-t0-probe/tiny.wav",
+          "TimecodeSource": "ZEROBASED"
+        }
+      ],
+      "OutputGroups": [
+        {
+          "Name": "HLS",
+          "OutputGroupSettings": {
+            "HlsGroupSettings": {
+              "ClientCache": "ENABLED",
+              "CodecSpecification": "RFC_4281",
+              "Destination": "s3://cdl-demo-media-123456789012/media/s16b-t0/wav/hls/index",
+              "DirectoryStructure": "SINGLE_DIRECTORY",
+              "ManifestCompression": "NONE",
+              "ManifestDurationFormat": "FLOATING_POINT",
+              "MinSegmentLength": 0,
+              "OutputSelection": "MANIFESTS_AND_SEGMENTS",
+              "ProgramDateTime": "EXCLUDE",
+              "SegmentControl": "SEGMENTED_FILES",
+              "SegmentLength": 6,
+              "SegmentLengthControl": "GOP_MULTIPLE",
+              "StreamInfResolution": "INCLUDE"
+            },
+            "Type": "HLS_GROUP_SETTINGS"
+          },
+          "Outputs": [
+            {
+              "AudioDescriptions": [
+                {
+                  "AudioSourceName": "Audio Selector 1",
+                  "CodecSettings": {
+                    "AacSettings": {
+                      "Bitrate": 64000,
+                      "CodingMode": "CODING_MODE_1_0",
+                      "RateControlMode": "CBR",
+                      "SampleRate": 48000
+                    },
+                    "Codec": "AAC"
+                  }
+                }
+              ],
+              "ContainerSettings": {
+                "Container": "M3U8",
+                "M3u8Settings": {}
+              },
+              "NameModifier": "_128k"
+            },
+            {
+              "AudioDescriptions": [
+                {
+                  "AudioSourceName": "Audio Selector 1",
+                  "CodecSettings": {
+                    "AacSettings": {
+                      "Bitrate": 64000,
+                      "CodingMode": "CODING_MODE_1_0",
+                      "RateControlMode": "CBR",
+                      "SampleRate": 48000
+                    },
+                    "Codec": "AAC"
+                  }
+                }
+              ],
+              "ContainerSettings": {
+                "Container": "M3U8",
+                "M3u8Settings": {}
+              },
+              "NameModifier": "_64k"
+            }
+          ]
+        }
+      ],
+      "TimecodeConfig": {
+        "Source": "ZEROBASED"
+      }
+    },
+    "ShareStatus": "NOT_SHARED",
+    "Status": "COMPLETE",
+    "StatusUpdateInterval": "SECONDS_60",
+    "Timing": {
+      "FinishTime": "2026-10-11T15:02:25-04:00",
+      "StartTime": "2026-10-11T15:02:22-04:00",
+      "SubmitTime": "2026-10-11T15:02:21-04:00"
+    },
+    "UserMetadata": {
+      "cdlStage": "cdl-demo",
+      "purpose": "s16b-t0"
+    }
+  }
+}

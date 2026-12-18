@@ -1,0 +1,72 @@
+<!doctype html>
+<!--
+  Mirador smoke harness (slice S7, ADR 0022): opens the manifest named by ?manifest= in Mirador
+  (pinned release from unpkg, subresource integrity checked) and writes the outcome into
+  #smoke, the page title and a POST to /report once Mirador has the manifest, deep-zoom tiles
+  and thumbnails on screen, or on error or after 60 s. tests/integration/iiif-presentation.test.ts
+  serves this file locally, opens it in headless Chrome and waits for the report.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pending</title>
+    <script
+      src="https://unpkg.com/mirador@4.2.6/dist/mirador.min.js"
+      integrity="sha384-/QSujin2zCMlk6CuFkTYSUtCsMl5SEL5jqzT1Yyyvg0AxPxqeaQubg6OywUAYz6H"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body>
+    <div id="viewer" style="position: absolute; inset: 0 0 4rem 0"></div>
+    <pre id="smoke" style="position: absolute; bottom: 0">pending</pre>
+    <script>
+      const manifestId = new URLSearchParams(location.search).get('manifest');
+      const report = (result) => {
+        document.getElementById('smoke').textContent = JSON.stringify(result);
+        document.title = result.status;
+        void fetch('/report', { method: 'POST', body: JSON.stringify(result) });
+      };
+      const viewer = Mirador.viewer({
+        id: 'viewer',
+        windows: [{ manifestId, thumbnailNavigationPosition: 'far-bottom' }],
+      });
+      const started = Date.now();
+      const timer = setInterval(() => {
+        const manifest = viewer.store.getState().manifests?.[manifestId];
+        const resources = performance.getEntriesByType('resource').map((entry) => entry.name);
+        // Deep-zoom tiles ask for a pixel size ("256," or "256,256"); thumbnails use !300,300 or max.
+        const tiles = resources.filter((name) =>
+          /\/iiif\/3\/[^/]+\/[^/]+\/\d+,\d*\/0\/default\.jpg$/.test(name),
+        );
+        const infoJson = resources.filter((name) => /\/iiif\/3\/[^/]+\/info\.json$/.test(name));
+        const thumbnails = [...document.querySelectorAll('img')].filter(
+          (img) => img.src.includes('/iiif/3/') && img.complete && img.naturalWidth > 0,
+        );
+        const done = (status, extra = {}) => {
+          clearInterval(timer);
+          report({
+            status,
+            label: manifest?.json?.label,
+            canvases: manifest?.json?.items?.length,
+            infoJson: infoJson.length,
+            tiles: tiles.length,
+            thumbnails: thumbnails.length,
+            ...extra,
+          });
+        };
+        if (manifest?.error) {
+          done('error', { error: String(manifest.error.message ?? manifest.error) });
+        } else if (
+          manifest?.json &&
+          infoJson.length > 0 &&
+          tiles.length > 0 &&
+          thumbnails.length > 0
+        ) {
+          done('ok');
+        } else if (Date.now() - started > 60_000) {
+          done('timeout');
+        }
+      }, 250);
+    </script>
+  </body>
+</html>

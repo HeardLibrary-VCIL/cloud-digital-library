@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build and CDK output
+dist/
+cdk.out/
+*.tsbuildinfo
+coverage/
+
+# Local tooling and secrets
+.cache/
+.env
+.env.*
+!.env.example
+# The deployment target: account, region, profile (copy cdl.local.example.json; ADR 0038)
+/cdl.local.json
+.DS_Store
+*.log
+.claude/settings.local.json
+.lavish/
+.idea/
+.demo-credentials
+demo/live/files/
+demo/ui-batch/
+demo/video/*/files/

@@ -1,0 +1,35 @@
+{
+  "items": [
+    {
+      "id": "01a12249-b0bc-71a7-bfeb-8f07c2f63fb2",
+      "slug": "childrens-books",
+      "title": "Children's Books, 1900-1924",
+      "description": "Opening pages of two illustrated American children's books: the first edition of The Wonderful Wizard of Oz (1900) and Little Jack Rabbit's Big Blue Book (1924).",
+      "featured": false,
+      "representativeWorkId": "01a12249-05fb-75d9-8b99-56073a963587",
+      "workCount": 2,
+      "updatedAt": "2026-10-09T20:10:18.471Z"
+    },
+    {
+      "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+      "slug": "colorado-photochroms",
+      "title": "Colorado in Photochrom, 1898-1905",
+      "description": "Color photochrom prints of Colorado towns, peaks, passes and silver mines, published by the Detroit Photographic Co. around the turn of the twentieth century. From the Library of Congress Photochrom Print Collection.",
+      "featured": true,
+      "representativeWorkId": "01a12249-05f5-7cc7-b251-57498c1ac822",
+      "workCount": 12,
+      "updatedAt": "2026-10-09T20:10:12.959Z"
+    },
+    {
+      "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+      "slug": "wpa-national-park-posters",
+      "title": "National Park Posters of the WPA Era",
+      "description": "Silkscreen posters made for the National Park Service and the Federal Art Project between 1936 and 1940. From the Library of Congress Work Projects Administration Poster Collection.",
+      "featured": false,
+      "representativeWorkId": "01a12249-05f9-78d6-b804-e29328603ba8",
+      "workCount": 6,
+      "updatedAt": "2026-10-09T20:10:16.908Z"
+    }
+  ],
+  "nextCursor": null
+}

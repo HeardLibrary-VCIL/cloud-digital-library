@@ -1,0 +1,191 @@
+{
+  "total": 8,
+  "sort": "relevance",
+  "items": [
+    {
+      "id": "01a12249-05f9-73ca-83a9-4e6ba5a13cad",
+      "accessionNumber": "PHC-0012",
+      "title": "Colorado. Burros at silver mine",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063b-7e2e-af31-2381eeb90fd1",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": 0.23006563
+    },
+    {
+      "id": "01a12249-05f9-7654-9857-bd62688fad88",
+      "accessionNumber": "PHC-0006",
+      "title": "Seven Falls, Cheyenne Canyon, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063a-7902-af49-2f44df8e698c",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": 0.2274098
+    },
+    {
+      "id": "01a12249-05f9-753e-ad68-753983c3ba42",
+      "accessionNumber": "PHC-0011",
+      "title": "Colorado. Aspen silver mines",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063b-7835-83a7-04b1d2cf794d",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": 0.21701926
+    },
+    {
+      "id": "01a12249-05f9-7e6a-81fa-1629dcfefb78",
+      "accessionNumber": "PHC-0008",
+      "title": "Box Cañon, Ouray, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063b-7009-b21b-c3ef06a3e816",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": 0.21612841
+    },
+    {
+      "id": "01a12249-05f9-76ba-ae96-9141bcefc3d1",
+      "accessionNumber": "PHC-0009",
+      "title": "Upsilon Peak, Estes' Park, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063b-7a96-8543-761d47ed1ea0",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": 0.2119842
+    },
+    {
+      "id": "01a12249-05f9-7034-816b-85991756bcc4",
+      "accessionNumber": "PHC-0007",
+      "title": "Marshall Pass, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1899,
+      "yearEnd": 1899,
+      "representativeFileSetId": "01a12249-063a-7b4b-96bf-b5d3addd6b92",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": 0.21121171
+    },
+    {
+      "id": "01a12249-05f7-793f-b3b0-50fe4c3c6742",
+      "accessionNumber": "PHC-0002",
+      "title": "Pike's Peak from Gateway, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063a-750c-8c53-7344f5fee42d",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": 0.20899431
+    },
+    {
+      "id": "01a12249-05f9-77dc-a225-9ff4753d3d91",
+      "accessionNumber": "PHC-0010",
+      "title": "Colorado. Gray's and Torrey's Peaks",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1898,
+      "representativeFileSetId": "01a12249-063b-7ef7-b25e-bf671d17f057",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": 0.2075934
+    }
+  ],
+  "facets": {
+    "subject": [
+      { "value": "Mountains", "label": "Mountains", "count": 4 },
+      { "value": "Canyons", "label": "Canyons", "count": 2 },
+      { "value": "Silver mining", "label": "Silver mining", "count": 2 },
+      { "value": "Waterfalls", "label": "Waterfalls", "count": 2 },
+      { "value": "Aspen (Colo.)", "label": "Aspen (Colo.)", "count": 1 },
+      { "value": "Colorado", "label": "Colorado", "count": 1 },
+      { "value": "Colorado Springs (Colo.)", "label": "Colorado Springs (Colo.)", "count": 1 },
+      { "value": "Donkeys", "label": "Donkeys", "count": 1 },
+      { "value": "Estes Park (Colo.)", "label": "Estes Park (Colo.)", "count": 1 },
+      { "value": "Garden of the Gods (Colo.)", "label": "Garden of the Gods (Colo.)", "count": 1 },
+      { "value": "Grays Peak (Colo.)", "label": "Grays Peak (Colo.)", "count": 1 },
+      { "value": "Lakes & ponds", "label": "Lakes & ponds", "count": 1 },
+      { "value": "Marshall Pass (Colo.)", "label": "Marshall Pass (Colo.)", "count": 1 },
+      { "value": "Mountain railroads", "label": "Mountain railroads", "count": 1 },
+      { "value": "Ouray County (Colo.)", "label": "Ouray County (Colo.)", "count": 1 },
+      { "value": "Pikes Peak (Colo.)", "label": "Pikes Peak (Colo.)", "count": 1 },
+      { "value": "Torreys Peak (Colo.)", "label": "Torreys Peak (Colo.)", "count": 1 }
+    ],
+    "name": [
+      { "value": "Detroit Photographic Co.", "label": "Detroit Photographic Co.", "count": 8 }
+    ],
+    "genre": [
+      { "value": "Photochrom prints", "label": "Photochrom prints", "count": 8 },
+      { "value": "Panoramic views", "label": "Panoramic views", "count": 2 }
+    ],
+    "language": [],
+    "collection": [
+      {
+        "value": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+        "label": "Colorado in Photochrom, 1898-1905",
+        "count": 8
+      }
+    ],
+    "year": [
+      { "value": "1890-1899", "label": "1890s", "count": 8 },
+      { "value": "1900-1909", "label": "1900s", "count": 6 }
+    ]
+  },
+  "nextCursor": null
+}

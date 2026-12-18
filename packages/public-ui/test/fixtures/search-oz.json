@@ -1,0 +1,60 @@
+{
+  "total": 1,
+  "sort": "relevance",
+  "items": [
+    {
+      "id": "01a12249-05fb-75d9-8b99-56073a963587",
+      "accessionNumber": "RBK-0001",
+      "title": "The wonderful Wizard of Oz",
+      "workType": "image",
+      "behavior": "paged",
+      "yearStart": 1900,
+      "yearEnd": 1900,
+      "representativeFileSetId": "01a12249-063b-7da7-abca-7e2a556eed35",
+      "collections": [
+        {
+          "id": "01a12249-b0bc-71a7-bfeb-8f07c2f63fb2",
+          "slug": "childrens-books",
+          "title": "Children's Books, 1900-1924"
+        }
+      ],
+      "score": 0.18842399
+    }
+  ],
+  "facets": {
+    "subject": [
+      {
+        "value": "Oz (Imaginary place)--Juvenile fiction",
+        "label": "Oz (Imaginary place)--Juvenile fiction",
+        "count": 1
+      },
+      { "value": "Wizards--Juvenile fiction", "label": "Wizards--Juvenile fiction", "count": 1 }
+    ],
+    "name": [
+      {
+        "value": "Baum, L. Frank (Lyman Frank), 1856-1919",
+        "label": "Baum, L. Frank (Lyman Frank), 1856-1919",
+        "count": 1
+      },
+      {
+        "value": "Denslow, W. W. (William Wallace), 1856-1915",
+        "label": "Denslow, W. W. (William Wallace), 1856-1915",
+        "count": 1
+      }
+    ],
+    "genre": [
+      { "value": "Fantasy fiction", "label": "Fantasy fiction", "count": 1 },
+      { "value": "Juvenile literature", "label": "Juvenile literature", "count": 1 }
+    ],
+    "language": [{ "value": "eng", "label": "eng", "count": 1 }],
+    "collection": [
+      {
+        "value": "01a12249-b0bc-71a7-bfeb-8f07c2f63fb2",
+        "label": "Children's Books, 1900-1924",
+        "count": 1
+      }
+    ],
+    "year": [{ "value": "1900-1909", "label": "1900s", "count": 1 }]
+  },
+  "nextCursor": null
+}

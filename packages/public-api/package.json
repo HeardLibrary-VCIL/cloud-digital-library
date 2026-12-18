@@ -1,0 +1,32 @@
+{
+  "name": "@cdl/public-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CDL Public API: anonymous search and reads, Hono on Lambda behind an HTTP API and CloudFront; emits openapi/public.json.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "emit-openapi": "tsx scripts/emit-openapi.ts"
+  },
+  "dependencies": {
+    "@aws-lambda-powertools/logger": "^2.36.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1148.0",
+    "@cdl/db": "*",
+    "@cdl/domain": "*",
+    "@cdl/events": "*",
+    "@hono/aws-lambda": "^1.0.1",
+    "@hono/zod-openapi": "^1.6.3",
+    "hono": "^4.13.13",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/aws-lambda": "^8.10.164",
+    "ajv": "^8.20.0",
+    "esbuild": "^0.28.2"
+  }
+}

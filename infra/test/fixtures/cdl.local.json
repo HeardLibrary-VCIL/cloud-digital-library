@@ -1,0 +1,6 @@
+{
+  "//": "The deployment target the infra tests synthesize for (infra/vitest.config.ts): placeholders only.",
+  "account": "123456789012",
+  "region": "us-east-1",
+  "profile": "cdl-example"
+}

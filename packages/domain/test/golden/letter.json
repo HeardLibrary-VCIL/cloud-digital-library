@@ -1,0 +1,36 @@
+{
+  "titleInfo": [
+    {
+      "title": "Letter to Mary <draft> & notes",
+      "partNumber": "Part 1",
+      "partName": "Pages 1|2; recto"
+    }
+  ],
+  "name": [
+    { "type": "personal", "namePart": "Writer, Alex", "role": ["aut", "crp"] },
+    { "type": "personal", "namePart": "Reader, Mary", "role": ["rcp"] }
+  ],
+  "typeOfResource": ["text"],
+  "genre": [{ "value": "letters (correspondence)", "authority": "aat" }],
+  "originInfo": {
+    "dateCreated": "1918-04/1918-06",
+    "place": ["Denver (Colo.)", "Fort Collins (Colo.)"]
+  },
+  "language": ["eng", "spa"],
+  "physicalDescription": { "extent": ["2 leaves"], "note": ["Pencil; water damage on leaf 2."] },
+  "abstract": [
+    "Writes about the \"Spanish\" flu, prices (5¢ → 10¢) and a path C:\\letters\\1918.\nSecond paragraph: ünïcödé, 日本語, emoji 🏔️."
+  ],
+  "note": [
+    { "type": "statement of responsibility", "value": "Transcribed by staff | reviewed; 2026" }
+  ],
+  "subject": [
+    { "kind": "topic", "value": "Influenza Epidemic, 1918-1919", "authority": "lcsh" },
+    { "kind": "geographic", "value": "Denver (Colo.)" }
+  ],
+  "identifier": [{ "type": "local", "value": "ex-letter-0002" }],
+  "accessCondition": [
+    { "type": "use and reproduction", "uri": "http://rightsstatements.org/vocab/InC-EDU/1.0/" },
+    { "type": "restriction on access", "value": "Leaf 2 is fragile; view the digital copy." }
+  ]
+}

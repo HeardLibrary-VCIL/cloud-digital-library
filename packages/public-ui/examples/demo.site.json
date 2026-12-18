@@ -1,0 +1,40 @@
+{
+  "tagline": "Digital collections",
+  "description": "Photographs, posters and books from our special collections, free to explore.",
+  "hero": {
+    "workId": "01a12249-05f7-72ab-9835-5a1829c491b7",
+    "eyebrow": "Photographs · Posters · Rare books",
+    "title": "Explore our digital collections",
+    "caption": "Long's Peak from Mont Alto, Colorado, 1901 · Detroit Photographic Co."
+  },
+  "searchSuggestions": ["Mountains", "Yellowstone", "Wizard of Oz", "silver mines"],
+  "featuredCollections": ["colorado-photochroms", "childrens-books", "wpa-national-park-posters"],
+  "about": {
+    "title": "About the collections",
+    "body": [
+      "The Cloud Digital Library brings special collections online: photochrom prints of turn-of-the-century Colorado, silkscreen posters of the national parks, and the opening pages of two illustrated children's books.",
+      "This demonstration uses public-domain items from the Library of Congress."
+    ],
+    "sections": [
+      {
+        "heading": "Using these images",
+        "body": [
+          "Each item shows its rights statement. Items marked No Copyright – United States may be used freely in the United States; please credit the source. Download any image at the size you need, or cite it with the Cite button."
+        ]
+      }
+    ],
+    "fileSetId": "01a12249-063c-72be-8c45-1a73a18e5f2e"
+  },
+  "contact": {
+    "name": "Special Collections & Archives",
+    "email": "library@example.org",
+    "hours": "Reading room: Mon–Fri, 10 am – 5 pm"
+  },
+  "notFound": {
+    "fileSetId": "01a12249-063c-7ab0-b24e-83c194755fb0",
+    "caption": "Plate: the house in the cyclone. The wonderful Wizard of Oz, 1900."
+  },
+  "footer": {
+    "note": "Demo images courtesy of the Library of Congress: no known restrictions on publication."
+  }
+}

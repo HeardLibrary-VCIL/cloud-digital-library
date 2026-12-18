@@ -1,0 +1,23 @@
+# Git hooks. Install once per clone with `npm run hooks:install`.
+# The npm postinstall for lefthook is denied in package.json (allowScripts) so that
+# `npm ci` never rewrites hooks implicitly; installing them is an explicit choice.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: lint
+      glob: '*.{ts,mjs,js}'
+      run: npx eslint --max-warnings 0 {staged_files}
+    - name: format
+      glob: '*.{ts,mjs,js,json,md,yml,yaml}'
+      run: npx prettier --check --ignore-unknown {staged_files}
+    - name: typecheck
+      glob: '*.{ts,mjs}'
+      run: npm run typecheck
+
+pre-push:
+  jobs:
+    # The messages of the commits being pushed (verify checks the files).
+    - name: commit messages
+      run: node scripts/check-private.mjs --pushed
+    - name: verify
+      run: npm run verify

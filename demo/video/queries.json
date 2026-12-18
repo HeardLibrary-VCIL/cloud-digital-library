@@ -1,0 +1,121 @@
+[
+  {
+    "work": "VID-0001",
+    "query": "rejected for bad teeth",
+    "kind": "exact phrase",
+    "at": "01:52",
+    "quote": "more men are rejected for bad teeth than for any other reason"
+  },
+  {
+    "work": "VID-0001",
+    "query": "Danny Smith",
+    "kind": "name",
+    "at": "02:53",
+    "quote": "Name, Danny Smith, age 24"
+  },
+  {
+    "work": "VID-0001",
+    "query": "at what age should a child first see a dentist",
+    "kind": "paraphrase",
+    "at": "03:06",
+    "until": "03:32",
+    "quote": "as soon as all the baby teeth are through the gums (03:25); age two"
+  },
+  {
+    "work": "VID-0001",
+    "query": "brushing alone does not prevent cavities",
+    "kind": "paraphrase",
+    "at": "07:37",
+    "quote": "Danny brushes his teeth every day … but that doesn't stop decay"
+  },
+  {
+    "work": "VID-0002",
+    "query": "general purpose",
+    "kind": "exact phrase",
+    "at": "03:16",
+    "quote": "From the words general purpose, they took the G and the P"
+  },
+  { "work": "VID-0002", "query": "2,200 pounds", "kind": "number", "at": "04:03" },
+  {
+    "work": "VID-0002",
+    "query": "how fast were jeeps built",
+    "kind": "paraphrase",
+    "at": "06:49",
+    "until": "06:54",
+    "quote": "one every two minutes. Thirty jeeps an hour"
+  },
+  {
+    "work": "VID-0002",
+    "query": "Roosevelt in Casablanca",
+    "kind": "name",
+    "at": "08:42",
+    "note": "also meets demo's two 1912 Roosevelt works (MED-0001, MED-0002) by their records: a ranking test"
+  },
+  {
+    "work": "VID-0003",
+    "query": "Yuri Gagarin",
+    "kind": "name",
+    "at": "00:50",
+    "note": "Internet Archive's caption cue starts at 00:54"
+  },
+  {
+    "work": "VID-0003",
+    "query": "zero G and I feel fine",
+    "kind": "exact phrase",
+    "at": "02:27",
+    "quote": "Roger, zero G, and I feel fine",
+    "note": "Glenn's own voice"
+  },
+  {
+    "work": "VID-0003",
+    "query": "heat shield came loose on re-entry",
+    "kind": "paraphrase",
+    "at": "03:51",
+    "quote": "Ground instruments indicated his heat shield was loose"
+  },
+  { "work": "VID-0003", "query": "17,500 miles an hour", "kind": "number", "at": "03:11" },
+  {
+    "work": "VID-0004",
+    "query": "parachute firefighters",
+    "kind": "paraphrase",
+    "at": "01:33",
+    "quote": "smokejumpers, parachute firefighters",
+    "note": "from CDL's machine transcript on share, 2026-11-20 (CU's segment notes put it at ~01:25)"
+  },
+  {
+    "work": "VID-0004",
+    "query": "what starts forest fires",
+    "kind": "paraphrase",
+    "at": "00:27",
+    "quote": "Stinging with random savagery, or man becomes careless",
+    "note": "from CDL's machine transcript on share, 2026-11-20 (CU's segment notes put it at ~00:27)"
+  },
+  {
+    "work": "VID-0004",
+    "query": "single-point release harness",
+    "kind": "exact terms",
+    "at": "04:49",
+    "quote": "The single point release harness holds two chutes",
+    "note": "from CDL's machine transcript on share, 2026-11-20 (CU's segment notes put it at ~03:59)"
+  },
+  {
+    "work": "VID-0004",
+    "query": "how do they land in trees",
+    "kind": "paraphrase",
+    "at": "05:09",
+    "quote": "a timber landing where the chute catches firmly on a tree",
+    "note": "from CDL's machine transcript on share, 2026-11-20 (CU's segment notes put it at ~05:08)"
+  },
+  {
+    "work": "VID-0005",
+    "query": "San Francisco cable car 1906",
+    "kind": "metadata",
+    "note": "found by its record: no transcript, no moments (batch B, transcription off)"
+  },
+  {
+    "work": "VID-0005",
+    "query": "Market Street before the earthquake",
+    "kind": "metadata",
+    "note": "found by its record: no transcript, no moments (batch B, transcription off)"
+  }
+]

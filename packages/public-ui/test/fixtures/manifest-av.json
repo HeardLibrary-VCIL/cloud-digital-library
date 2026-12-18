@@ -1,0 +1,160 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e",
+  "type": "Manifest",
+  "label": { "none": ["Commencement, 1962"] },
+  "metadata": [
+    { "label": { "en": ["Type"] }, "value": { "none": ["moving image"] } },
+    { "label": { "en": ["Identifier"] }, "value": { "none": ["COU-AV-0001"] } }
+  ],
+  "navDate": "1962-01-01T00:00:00Z",
+  "thumbnail": [
+    {
+      "id": "https://api.example.org/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000011/full/!300,300/0/default.jpg",
+      "type": "Image",
+      "format": "image/jpeg",
+      "service": [
+        {
+          "id": "https://api.example.org/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000011",
+          "type": "ImageService3",
+          "profile": "level2"
+        }
+      ]
+    }
+  ],
+  "seeAlso": [
+    {
+      "id": "https://api.example.org/api/v1/works/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e",
+      "type": "Dataset",
+      "format": "application/json",
+      "label": { "en": ["Work record (Cloud Digital Library Public API)"] }
+    }
+  ],
+  "items": [
+    {
+      "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011",
+      "type": "Canvas",
+      "label": { "none": ["Reel 1"] },
+      "width": 1920,
+      "height": 1080,
+      "duration": 754.32,
+      "thumbnail": [
+        {
+          "id": "https://api.example.org/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000011/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://api.example.org/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000011",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "placeholderCanvas": {
+        "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011/placeholder",
+        "type": "Canvas",
+        "width": 1920,
+        "height": 1080,
+        "items": [
+          {
+            "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011/placeholder/page",
+            "type": "AnnotationPage",
+            "items": [
+              {
+                "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011/placeholder/page/image",
+                "type": "Annotation",
+                "motivation": "painting",
+                "body": {
+                  "id": "https://api.example.org/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000011/full/max/0/default.jpg",
+                  "type": "Image",
+                  "format": "image/jpeg",
+                  "width": 1920,
+                  "height": 1080,
+                  "service": [
+                    {
+                      "id": "https://api.example.org/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000011",
+                      "type": "ImageService3",
+                      "profile": "level2"
+                    }
+                  ]
+                },
+                "target": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011/placeholder"
+              }
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011/page/video",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://api.example.org/media/01/99/c5/a4/0199c5a4-7e1f-7c3a-9d2e-000000000011/hls/index.m3u8",
+                "type": "Video",
+                "format": "application/vnd.apple.mpegurl",
+                "width": 1920,
+                "height": 1080,
+                "duration": 754.32
+              },
+              "target": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011"
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011/captions",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011/captions/en",
+              "type": "Annotation",
+              "motivation": "supplementing",
+              "body": {
+                "id": "https://api.example.org/media/01/99/c5/a4/0199c5a4-7e1f-7c3a-9d2e-000000000011/captions/en.vtt",
+                "type": "Text",
+                "format": "text/vtt",
+                "language": "en",
+                "label": { "en": ["Captions (English)"] }
+              },
+              "target": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000011"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000012",
+      "type": "Canvas",
+      "label": { "none": ["2"] },
+      "duration": 61,
+      "items": [
+        {
+          "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000012/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000012/page/audio",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://api.example.org/media/01/99/c5/a4/0199c5a4-7e1f-7c3a-9d2e-000000000012/hls/index.m3u8",
+                "type": "Sound",
+                "format": "application/vnd.apple.mpegurl",
+                "duration": 61
+              },
+              "target": "https://api.example.org/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000012"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

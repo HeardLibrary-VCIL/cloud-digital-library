@@ -1,0 +1,1536 @@
+{
+  "scheme": "marc_relator",
+  "source": {
+    "name": "MARC Code List for Relators (Library of Congress, id.loc.gov)",
+    "url": "https://id.loc.gov/vocabulary/relators.json",
+    "license": "Public domain (US Government work)",
+    "retrieved": "2026-10-09"
+  },
+  "terms": [
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/abr",
+      "code": "abr",
+      "label": "abridger"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/act",
+      "code": "act",
+      "label": "actor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/adp",
+      "code": "adp",
+      "label": "adapter"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rcp",
+      "code": "rcp",
+      "label": "addressee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/anl",
+      "code": "anl",
+      "label": "analyst"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/anm",
+      "code": "anm",
+      "label": "animator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ann",
+      "code": "ann",
+      "label": "annotator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/anc",
+      "code": "anc",
+      "label": "announcer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/apl",
+      "code": "apl",
+      "label": "appellant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ape",
+      "code": "ape",
+      "label": "appellee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/app",
+      "code": "app",
+      "label": "applicant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/arc",
+      "code": "arc",
+      "label": "architect"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/arr",
+      "code": "arr",
+      "label": "arranger"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/acp",
+      "code": "acp",
+      "label": "art copyist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/adi",
+      "code": "adi",
+      "label": "art director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/art",
+      "code": "art",
+      "label": "artist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ard",
+      "code": "ard",
+      "label": "artistic director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/asg",
+      "code": "asg",
+      "label": "assignee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/asn",
+      "code": "asn",
+      "label": "associated name"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/att",
+      "code": "att",
+      "label": "attributed name"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/auc",
+      "code": "auc",
+      "label": "auctioneer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/aue",
+      "code": "aue",
+      "label": "audio engineer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/aup",
+      "code": "aup",
+      "label": "audio producer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/aut",
+      "code": "aut",
+      "label": "author"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/aqt",
+      "code": "aqt",
+      "label": "author in quotations or text abstracts"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/aft",
+      "code": "aft",
+      "label": "author of afterword, colophon, etc."
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/aud",
+      "code": "aud",
+      "label": "author of dialog"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/aui",
+      "code": "aui",
+      "label": "author of introduction, etc."
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ato",
+      "code": "ato",
+      "label": "autographer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ant",
+      "code": "ant",
+      "label": "bibliographic antecedent"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/bnd",
+      "code": "bnd",
+      "label": "binder"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/bdd",
+      "code": "bdd",
+      "label": "binding designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/blw",
+      "code": "blw",
+      "label": "blurb writer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/bka",
+      "code": "bka",
+      "label": "book artist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/bkd",
+      "code": "bkd",
+      "label": "book designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/bkp",
+      "code": "bkp",
+      "label": "book producer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/bjd",
+      "code": "bjd",
+      "label": "bookjacket designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/bpd",
+      "code": "bpd",
+      "label": "bookplate designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/bsl",
+      "code": "bsl",
+      "label": "bookseller"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/brl",
+      "code": "brl",
+      "label": "braille embosser"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/brd",
+      "code": "brd",
+      "label": "broadcaster"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cll",
+      "code": "cll",
+      "label": "calligrapher"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cop",
+      "code": "cop",
+      "label": "camera operator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ctg",
+      "code": "ctg",
+      "label": "cartographer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cas",
+      "code": "cas",
+      "label": "caster"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cad",
+      "code": "cad",
+      "label": "casting director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cns",
+      "code": "cns",
+      "label": "censor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/chr",
+      "code": "chr",
+      "label": "choreographer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cng",
+      "code": "cng",
+      "label": "cinematographer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cli",
+      "code": "cli",
+      "label": "client"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cor",
+      "code": "cor",
+      "label": "collection registrar"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/col",
+      "code": "col",
+      "label": "collector"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/clt",
+      "code": "clt",
+      "label": "collotyper"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/clr",
+      "code": "clr",
+      "label": "colorist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cmm",
+      "code": "cmm",
+      "label": "commentator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cwt",
+      "code": "cwt",
+      "label": "commentator for written text"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/com",
+      "code": "com",
+      "label": "compiler"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cpl",
+      "code": "cpl",
+      "label": "complainant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cpt",
+      "code": "cpt",
+      "label": "complainant-appellant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cpe",
+      "code": "cpe",
+      "label": "complainant-appellee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cmp",
+      "code": "cmp",
+      "label": "composer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cmt",
+      "code": "cmt",
+      "label": "compositor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ccp",
+      "code": "ccp",
+      "label": "conceptor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cnd",
+      "code": "cnd",
+      "label": "conductor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/con",
+      "code": "con",
+      "label": "conservator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/csl",
+      "code": "csl",
+      "label": "consultant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/csp",
+      "code": "csp",
+      "label": "consultant to a project"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cos",
+      "code": "cos",
+      "label": "contestant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cot",
+      "code": "cot",
+      "label": "contestant-appellant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/coe",
+      "code": "coe",
+      "label": "contestant-appellee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cts",
+      "code": "cts",
+      "label": "contestee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ctt",
+      "code": "ctt",
+      "label": "contestee-appellant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cte",
+      "code": "cte",
+      "label": "contestee-appellee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ctr",
+      "code": "ctr",
+      "label": "contractor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ctb",
+      "code": "ctb",
+      "label": "contributor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cpc",
+      "code": "cpc",
+      "label": "copyright claimant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cph",
+      "code": "cph",
+      "label": "copyright holder"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/crr",
+      "code": "crr",
+      "label": "corrector"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/crp",
+      "code": "crp",
+      "label": "correspondent"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cst",
+      "code": "cst",
+      "label": "costume designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cou",
+      "code": "cou",
+      "label": "court governed"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/crt",
+      "code": "crt",
+      "label": "court reporter"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cov",
+      "code": "cov",
+      "label": "cover designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cre",
+      "code": "cre",
+      "label": "creator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/cur",
+      "code": "cur",
+      "label": "curator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dnc",
+      "code": "dnc",
+      "label": "dancer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dtc",
+      "code": "dtc",
+      "label": "data contributor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dtm",
+      "code": "dtm",
+      "label": "data manager"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dte",
+      "code": "dte",
+      "label": "dedicatee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dto",
+      "code": "dto",
+      "label": "dedicator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dfd",
+      "code": "dfd",
+      "label": "defendant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dft",
+      "code": "dft",
+      "label": "defendant-appellant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dfe",
+      "code": "dfe",
+      "label": "defendant-appellee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dgc",
+      "code": "dgc",
+      "label": "degree committee member"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dgg",
+      "code": "dgg",
+      "label": "degree granting institution"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dgs",
+      "code": "dgs",
+      "label": "degree supervisor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dln",
+      "code": "dln",
+      "label": "delineator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dpc",
+      "code": "dpc",
+      "label": "depicted"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dpt",
+      "code": "dpt",
+      "label": "depositor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dsr",
+      "code": "dsr",
+      "label": "designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/drt",
+      "code": "drt",
+      "label": "director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dis",
+      "code": "dis",
+      "label": "dissertant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dbp",
+      "code": "dbp",
+      "label": "distribution place"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dst",
+      "code": "dst",
+      "label": "distributor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/djo",
+      "code": "djo",
+      "label": "dj"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dnr",
+      "code": "dnr",
+      "label": "donor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/drm",
+      "code": "drm",
+      "label": "draftsman"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dbd",
+      "code": "dbd",
+      "label": "dubbing director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/dub",
+      "code": "dub",
+      "label": "dubious author"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/edt",
+      "code": "edt",
+      "label": "editor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/edc",
+      "code": "edc",
+      "label": "editor of compilation"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/edm",
+      "code": "edm",
+      "label": "editor of moving image work"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/edd",
+      "code": "edd",
+      "label": "editorial director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/elg",
+      "code": "elg",
+      "label": "electrician"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/elt",
+      "code": "elt",
+      "label": "electrotyper"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/enj",
+      "code": "enj",
+      "label": "enacting jurisdiction"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/eng",
+      "code": "eng",
+      "label": "engineer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/egr",
+      "code": "egr",
+      "label": "engraver"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/etr",
+      "code": "etr",
+      "label": "etcher"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/evp",
+      "code": "evp",
+      "label": "event place"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/exp",
+      "code": "exp",
+      "label": "expert"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fac",
+      "code": "fac",
+      "label": "facsimilist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fld",
+      "code": "fld",
+      "label": "field director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fmd",
+      "code": "fmd",
+      "label": "film director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fds",
+      "code": "fds",
+      "label": "film distributor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/flm",
+      "code": "flm",
+      "label": "film editor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fmp",
+      "code": "fmp",
+      "label": "film producer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fmk",
+      "code": "fmk",
+      "label": "filmmaker"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fpy",
+      "code": "fpy",
+      "label": "first party"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/frg",
+      "code": "frg",
+      "label": "forger"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fmo",
+      "code": "fmo",
+      "label": "former owner"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fon",
+      "code": "fon",
+      "label": "founder"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/fnd",
+      "code": "fnd",
+      "label": "funder"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/gdv",
+      "code": "gdv",
+      "label": "game developer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/gis",
+      "code": "gis",
+      "label": "geographic information specialist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/hnr",
+      "code": "hnr",
+      "label": "honoree"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/hst",
+      "code": "hst",
+      "label": "host"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/his",
+      "code": "his",
+      "label": "host institution"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ilu",
+      "code": "ilu",
+      "label": "illuminator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ill",
+      "code": "ill",
+      "label": "illustrator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ink",
+      "code": "ink",
+      "label": "inker"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ins",
+      "code": "ins",
+      "label": "inscriber"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/itr",
+      "code": "itr",
+      "label": "instrumentalist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ive",
+      "code": "ive",
+      "label": "interviewee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ivr",
+      "code": "ivr",
+      "label": "interviewer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/inv",
+      "code": "inv",
+      "label": "inventor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/isb",
+      "code": "isb",
+      "label": "issuing body"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/jud",
+      "code": "jud",
+      "label": "judge"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/jug",
+      "code": "jug",
+      "label": "jurisdiction governed"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lbr",
+      "code": "lbr",
+      "label": "laboratory"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ldr",
+      "code": "ldr",
+      "label": "laboratory director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lsa",
+      "code": "lsa",
+      "label": "landscape architect"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/led",
+      "code": "led",
+      "label": "lead"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/len",
+      "code": "len",
+      "label": "lender"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ltr",
+      "code": "ltr",
+      "label": "letterer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lil",
+      "code": "lil",
+      "label": "libelant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lit",
+      "code": "lit",
+      "label": "libelant-appellant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lie",
+      "code": "lie",
+      "label": "libelant-appellee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lel",
+      "code": "lel",
+      "label": "libelee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/let",
+      "code": "let",
+      "label": "libelee-appellant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lee",
+      "code": "lee",
+      "label": "libelee-appellee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lbt",
+      "code": "lbt",
+      "label": "librettist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lse",
+      "code": "lse",
+      "label": "licensee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lso",
+      "code": "lso",
+      "label": "licensor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lgd",
+      "code": "lgd",
+      "label": "lighting designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ltg",
+      "code": "ltg",
+      "label": "lithographer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/lyr",
+      "code": "lyr",
+      "label": "lyricist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mka",
+      "code": "mka",
+      "label": "makeup artist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mfp",
+      "code": "mfp",
+      "label": "manufacture place"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mfr",
+      "code": "mfr",
+      "label": "manufacturer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mrb",
+      "code": "mrb",
+      "label": "marbler"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mrk",
+      "code": "mrk",
+      "label": "markup editor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/med",
+      "code": "med",
+      "label": "medium"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mdc",
+      "code": "mdc",
+      "label": "metadata contact"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mte",
+      "code": "mte",
+      "label": "metal engraver"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mtk",
+      "code": "mtk",
+      "label": "minute taker"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mxe",
+      "code": "mxe",
+      "label": "mixing engineer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mod",
+      "code": "mod",
+      "label": "moderator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mon",
+      "code": "mon",
+      "label": "monitor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mcp",
+      "code": "mcp",
+      "label": "music copyist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mup",
+      "code": "mup",
+      "label": "music programmer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/msd",
+      "code": "msd",
+      "label": "musical director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/mus",
+      "code": "mus",
+      "label": "musician"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/nrt",
+      "code": "nrt",
+      "label": "narrator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/nan",
+      "code": "nan",
+      "label": "news anchor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/onp",
+      "code": "onp",
+      "label": "onscreen participant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/osp",
+      "code": "osp",
+      "label": "onscreen presenter"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/opn",
+      "code": "opn",
+      "label": "opponent"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/orm",
+      "code": "orm",
+      "label": "organizer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/org",
+      "code": "org",
+      "label": "originator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/oth",
+      "code": "oth",
+      "label": "other"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/own",
+      "code": "own",
+      "label": "owner"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pan",
+      "code": "pan",
+      "label": "panelist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ppm",
+      "code": "ppm",
+      "label": "papermaker"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pta",
+      "code": "pta",
+      "label": "patent applicant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pth",
+      "code": "pth",
+      "label": "patent holder"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pat",
+      "code": "pat",
+      "label": "patron"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pnc",
+      "code": "pnc",
+      "label": "penciller"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prf",
+      "code": "prf",
+      "label": "performer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pma",
+      "code": "pma",
+      "label": "permitting agency"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pht",
+      "code": "pht",
+      "label": "photographer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pad",
+      "code": "pad",
+      "label": "place of address"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ptf",
+      "code": "ptf",
+      "label": "plaintiff"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ptt",
+      "code": "ptt",
+      "label": "plaintiff-appellant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pte",
+      "code": "pte",
+      "label": "plaintiff-appellee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/plt",
+      "code": "plt",
+      "label": "platemaker"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pra",
+      "code": "pra",
+      "label": "praeses"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pre",
+      "code": "pre",
+      "label": "presenter"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prt",
+      "code": "prt",
+      "label": "printer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pop",
+      "code": "pop",
+      "label": "printer of plates"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prm",
+      "code": "prm",
+      "label": "printmaker"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prc",
+      "code": "prc",
+      "label": "process contact"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pro",
+      "code": "pro",
+      "label": "producer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prn",
+      "code": "prn",
+      "label": "production company"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prs",
+      "code": "prs",
+      "label": "production designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pmn",
+      "code": "pmn",
+      "label": "production manager"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prd",
+      "code": "prd",
+      "label": "production personnel"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prp",
+      "code": "prp",
+      "label": "production place"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prg",
+      "code": "prg",
+      "label": "programmer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pdr",
+      "code": "pdr",
+      "label": "project director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pfr",
+      "code": "pfr",
+      "label": "proofreader"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/prv",
+      "code": "prv",
+      "label": "provider"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pup",
+      "code": "pup",
+      "label": "publication place"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pbl",
+      "code": "pbl",
+      "label": "publisher"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/pbd",
+      "code": "pbd",
+      "label": "publisher director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ppt",
+      "code": "ppt",
+      "label": "puppeteer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rdd",
+      "code": "rdd",
+      "label": "radio director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rpc",
+      "code": "rpc",
+      "label": "radio producer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rap",
+      "code": "rap",
+      "label": "rapporteur"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rce",
+      "code": "rce",
+      "label": "recording engineer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rcd",
+      "code": "rcd",
+      "label": "recordist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/red",
+      "code": "red",
+      "label": "redaktor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rxa",
+      "code": "rxa",
+      "label": "remix artist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ren",
+      "code": "ren",
+      "label": "renderer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rpt",
+      "code": "rpt",
+      "label": "reporter"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rps",
+      "code": "rps",
+      "label": "repository"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rth",
+      "code": "rth",
+      "label": "research team head"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rtm",
+      "code": "rtm",
+      "label": "research team member"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/res",
+      "code": "res",
+      "label": "researcher"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rsp",
+      "code": "rsp",
+      "label": "respondent"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rst",
+      "code": "rst",
+      "label": "respondent-appellant"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rse",
+      "code": "rse",
+      "label": "respondent-appellee"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rpy",
+      "code": "rpy",
+      "label": "responsible party"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rsg",
+      "code": "rsg",
+      "label": "restager"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rsr",
+      "code": "rsr",
+      "label": "restorationist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rev",
+      "code": "rev",
+      "label": "reviewer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/rbr",
+      "code": "rbr",
+      "label": "rubricator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sce",
+      "code": "sce",
+      "label": "scenarist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sad",
+      "code": "sad",
+      "label": "scientific advisor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/aus",
+      "code": "aus",
+      "label": "screenwriter"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/scr",
+      "code": "scr",
+      "label": "scribe"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/scl",
+      "code": "scl",
+      "label": "sculptor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/spy",
+      "code": "spy",
+      "label": "second party"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sec",
+      "code": "sec",
+      "label": "secretary"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sll",
+      "code": "sll",
+      "label": "seller"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/std",
+      "code": "std",
+      "label": "set designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/stg",
+      "code": "stg",
+      "label": "setting"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sgn",
+      "code": "sgn",
+      "label": "signer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sng",
+      "code": "sng",
+      "label": "singer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/swd",
+      "code": "swd",
+      "label": "software developer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sds",
+      "code": "sds",
+      "label": "sound designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sde",
+      "code": "sde",
+      "label": "sound engineer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/spk",
+      "code": "spk",
+      "label": "speaker"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sfx",
+      "code": "sfx",
+      "label": "special effects provider"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/spn",
+      "code": "spn",
+      "label": "sponsor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sgd",
+      "code": "sgd",
+      "label": "stage director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/stm",
+      "code": "stm",
+      "label": "stage manager"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/stn",
+      "code": "stn",
+      "label": "standards body"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/str",
+      "code": "str",
+      "label": "stereotyper"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/stl",
+      "code": "stl",
+      "label": "storyteller"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/sht",
+      "code": "sht",
+      "label": "supporting host"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/srv",
+      "code": "srv",
+      "label": "surveyor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tch",
+      "code": "tch",
+      "label": "teacher"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tad",
+      "code": "tad",
+      "label": "technical advisor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tcd",
+      "code": "tcd",
+      "label": "technical director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tld",
+      "code": "tld",
+      "label": "television director"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tlg",
+      "code": "tlg",
+      "label": "television guest"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tlh",
+      "code": "tlh",
+      "label": "television host"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tlp",
+      "code": "tlp",
+      "label": "television producer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tau",
+      "code": "tau",
+      "label": "television writer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/ths",
+      "code": "ths",
+      "label": "thesis advisor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/trc",
+      "code": "trc",
+      "label": "transcriber"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/trl",
+      "code": "trl",
+      "label": "translator"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tyd",
+      "code": "tyd",
+      "label": "type designer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/tyg",
+      "code": "tyg",
+      "label": "typographer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/uvp",
+      "code": "uvp",
+      "label": "university place"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/vdg",
+      "code": "vdg",
+      "label": "videographer"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/vfx",
+      "code": "vfx",
+      "label": "visual effects provider"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/voc",
+      "code": "voc",
+      "label": "vocalist"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/vac",
+      "code": "vac",
+      "label": "voice actor"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wit",
+      "code": "wit",
+      "label": "witness"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wde",
+      "code": "wde",
+      "label": "wood engraver"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wdc",
+      "code": "wdc",
+      "label": "woodcutter"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wam",
+      "code": "wam",
+      "label": "writer of accompanying material"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wac",
+      "code": "wac",
+      "label": "writer of added commentary"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wal",
+      "code": "wal",
+      "label": "writer of added lyrics"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wat",
+      "code": "wat",
+      "label": "writer of added text"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/waw",
+      "code": "waw",
+      "label": "writer of afterword"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wfs",
+      "code": "wfs",
+      "label": "writer of film story"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wfw",
+      "code": "wfw",
+      "label": "writer of foreword"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wft",
+      "code": "wft",
+      "label": "writer of intertitles"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/win",
+      "code": "win",
+      "label": "writer of introduction"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wpr",
+      "code": "wpr",
+      "label": "writer of preface"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wst",
+      "code": "wst",
+      "label": "writer of supplementary textual content"
+    },
+    {
+      "id": "http://id.loc.gov/vocabulary/relators/wts",
+      "code": "wts",
+      "label": "writer of television story"
+    }
+  ]
+}

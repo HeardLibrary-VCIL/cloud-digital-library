@@ -1,0 +1,2 @@
+ALTER TABLE "work_documents" ADD COLUMN "title_sort" text DEFAULT '' NOT NULL;--> statement-breakpoint
+CREATE INDEX "work_documents_title_sort_idx" ON "work_documents" USING btree ("title_sort","work_id") WHERE "work_documents"."is_public";

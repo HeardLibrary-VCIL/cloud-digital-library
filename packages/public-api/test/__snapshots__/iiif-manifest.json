@@ -1,0 +1,411 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d",
+  "type": "Manifest",
+  "label": {
+    "none": [
+      "The Flatirons: from Chautauqua Park"
+    ]
+  },
+  "summary": {
+    "none": [
+      "View of the Flatirons."
+    ]
+  },
+  "metadata": [
+    {
+      "label": {
+        "en": [
+          "Alternative title"
+        ]
+      },
+      "value": {
+        "none": [
+          "Boulder Flatirons"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Name"
+        ]
+      },
+      "value": {
+        "none": [
+          "Smith, Jane, 1850-1920 (photographer, author)",
+          "Boulder Camera"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Date created"
+        ]
+      },
+      "value": {
+        "none": [
+          "1898"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Publisher"
+        ]
+      },
+      "value": {
+        "none": [
+          "Camera Co."
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Place of origin"
+        ]
+      },
+      "value": {
+        "none": [
+          "Boulder (Colo.)"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Type"
+        ]
+      },
+      "value": {
+        "none": [
+          "still image"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Genre"
+        ]
+      },
+      "value": {
+        "none": [
+          "Photographs"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Subject"
+        ]
+      },
+      "value": {
+        "none": [
+          "Mountains"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Place"
+        ]
+      },
+      "value": {
+        "none": [
+          "Boulder (Colo.)"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Language"
+        ]
+      },
+      "value": {
+        "none": [
+          "English",
+          "German"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Extent"
+        ]
+      },
+      "value": {
+        "none": [
+          "1 photograph"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Form"
+        ]
+      },
+      "value": {
+        "none": [
+          "glass plate negative"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Note"
+        ]
+      },
+      "value": {
+        "none": [
+          "<span>&lt;script&gt;alert(1)&lt;/script&gt;</span>",
+          "provenance: Gift of A."
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Part of"
+        ]
+      },
+      "value": {
+        "none": [
+          "Boulder photographs"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Physical location"
+        ]
+      },
+      "value": {
+        "none": [
+          "Special Collections"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Identifier"
+        ]
+      },
+      "value": {
+        "none": [
+          "COU-PH-0001",
+          "neg-0001 (local)"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Collection"
+        ]
+      },
+      "value": {
+        "none": [
+          "Boulder"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Rights"
+        ]
+      },
+      "value": {
+        "none": [
+          "Attribution 4.0 International (CC BY 4.0)"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Access"
+        ]
+      },
+      "value": {
+        "none": [
+          "Open for research."
+        ]
+      }
+    }
+  ],
+  "requiredStatement": {
+    "label": {
+      "en": [
+        "Rights"
+      ]
+    },
+    "value": {
+      "none": [
+        "Credit CU Boulder Libraries."
+      ]
+    }
+  },
+  "rights": "http://creativecommons.org/licenses/by/4.0/",
+  "navDate": "1898-01-01T00:00:00Z",
+  "behavior": [
+    "paged"
+  ],
+  "thumbnail": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000002/full/max/0/default.jpg",
+      "type": "Image",
+      "format": "image/jpeg",
+      "service": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000002",
+          "type": "ImageService3",
+          "profile": "level2"
+        }
+      ]
+    }
+  ],
+  "seeAlso": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/works/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d",
+      "type": "Dataset",
+      "format": "application/json",
+      "label": {
+        "en": [
+          "Work record (Cloud Digital Library Public API)"
+        ]
+      }
+    }
+  ],
+  "partOf": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/collections/0199c5a4-7e1f-7c3a-9d2e-0000000000c1",
+      "type": "Collection",
+      "label": {
+        "none": [
+          "Boulder"
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000001",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "Recto"
+        ]
+      },
+      "width": 1200,
+      "height": 1600,
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000001/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000001",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000001/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000001/page/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000001/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 1200,
+                "height": 1600,
+                "service": [
+                  {
+                    "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000001",
+                    "type": "ImageService3",
+                    "profile": "level2"
+                  }
+                ]
+              },
+              "target": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000002",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "2"
+        ]
+      },
+      "width": 250,
+      "height": 180,
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000002/full/max/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000002",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000002/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000002/page/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000002/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 250,
+                "height": 180,
+                "service": [
+                  {
+                    "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000002",
+                    "type": "ImageService3",
+                    "profile": "level2"
+                  }
+                ]
+              },
+              "target": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d/canvas/0199c5a4-7e1f-7c3a-9d2e-000000000002"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

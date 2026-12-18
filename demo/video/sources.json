@@ -1,0 +1,100 @@
+{
+  "about-faces-1941.mp4": {
+    "work": "VID-0001",
+    "batch": "batch-a",
+    "item": "https://archive.org/details/AboutFac1941",
+    "title": "About Faces (1941)",
+    "download": "https://archive.org/download/AboutFac1941/AboutFac1941.mp4",
+    "rights": "A work of the U.S. Public Health Service (17 U.S.C. 105): public domain in the United States.",
+    "evidence": [
+      "Internet Archive metadata AboutFac1941: licenseurl \"http://creativecommons.org/licenses/publicdomain/\"; sponsor \"U.S. Public Health Service\"",
+      "Library of Congress 2001642585 (https://www.loc.gov/item/2001642585/): contributor \"United States. Public Health Service\"; \"Narration by Lowell Thomas.\"",
+      "National Archives NAID 13265, under \"Records of the Public Health Service\""
+    ],
+    "bytes": 64769762,
+    "md5": "d946373e906ba7c0776600ee776803c2",
+    "seconds": 622.79
+  },
+  "autobiography-of-a-jeep-1943.mp4": {
+    "work": "VID-0002",
+    "batch": "batch-a",
+    "item": "https://archive.org/details/autobiography_of_a_jeep",
+    "title": "Autobiography of a Jeep (1943)",
+    "download": "https://archive.org/download/autobiography_of_a_jeep/autobiography_of_a_jeep.mp4",
+    "rights": "A work of the U.S. Office of War Information (17 U.S.C. 105): public domain in the United States.",
+    "evidence": [
+      "Internet Archive metadata autobiography_of_a_jeep: licenseurl \"http://creativecommons.org/licenses/publicdomain/\"",
+      "National Archives NAID 38792, \"Records of the Office of War Information\", Access \"Unrestricted\"",
+      "Wikimedia Commons: \"PD US Government\""
+    ],
+    "bytes": 59672088,
+    "md5": "d75a5b0f7286ea95edac2155907e580d",
+    "seconds": 573.19
+  },
+  "space-triumph-1962.mp4": {
+    "work": "VID-0003",
+    "batch": "batch-a",
+    "item": "https://archive.org/details/1962-02-22_Space_Triumph",
+    "title": "Space Triumph! Glenn Flight Thrills World (Universal Newsreel, 1962-02-22)",
+    "download": "https://archive.org/download/1962-02-22_Space_Triumph/1962-02-22_Space_Triumph_512kb.mp4",
+    "rights": "Universal Newsreel, put into the public domain by Universal City Studios in 1976.",
+    "evidence": [
+      "Internet Archive metadata 1962-02-22_Space_Triumph: licenseurl \"http://creativecommons.org/licenses/publicdomain/\"",
+      "Internet Archive Universal Newsreel collection: \"Universal City Studios gifted Universal Newsreel to the American people, put the newsreels into the public domain, and gave film materials to the National Archives in 1976\"",
+      "Wikimedia Commons: {{PD-Universal Newsreel}}"
+    ],
+    "bytes": 27073119,
+    "md5": "4829f98e2da83081a94c900af4247b97",
+    "seconds": 372.01
+  },
+  "smoke-jumpers-1949.mp4": {
+    "work": "VID-0004",
+    "batch": "batch-a",
+    "item": "https://doi.org/10.60807/nv7t4t70c84n",
+    "title": "Smoke Jumpers (1949), CU Boulder LUNA CUB~33~33~46~1234272",
+    "download": "https://cudl.colorado.edu/MediaManager/srvr?mediafile=/VIDEO/CUB~33~33/5143/U183049111212_narv_cuExtension_193_smokeJumpers_a.mp4",
+    "rights": "NoC-US: CU Boulder Libraries believe the film is in the public domain in the United States (a 1949 U.S. Forest Service film).",
+    "evidence": [
+      "LUNA record CUB~33~33~46~1234272 (search API JSON), Access Condition: \"The organization that has made the Item available believes that the Item is in the Public Domain under the laws of the United States, but a determination was not made as to its copyright status under the copyright laws of other countries. The Item may not be in the Public Domain under the laws of other countries. Please refer to the organization that has made the Item available for more information.\"",
+      "LUNA record, Access Condition URI: \"http://rightsstatements.org/vocab/NoC-US/1.0/\"",
+      "LUNA record, Publisher: \"United States Department of Agriculture Forest Service\""
+    ],
+    "bytes": 2178139140,
+    "seconds": 565.55,
+    "accessCopy": {
+      "why": "The LUNA original (1080p, ~30.6 Mb/s) is over Amazon Transcribe's 2 GB input limit; the demo ingests an H.264 access copy of it and records the original here as its source.",
+      "ffmpeg": [
+        "-map",
+        "0:v:0",
+        "-map",
+        "0:a:0",
+        "-c:v",
+        "libx264",
+        "-crf",
+        "21",
+        "-preset",
+        "slow",
+        "-c:a",
+        "copy",
+        "-movflags",
+        "+faststart"
+      ],
+      "maxBytes": 2000000000
+    }
+  },
+  "trip-down-market-street-1906.mp4": {
+    "work": "VID-0005",
+    "batch": "batch-b",
+    "item": "https://www.loc.gov/item/00694408/",
+    "title": "A Trip Down Market Street Before the Fire (1906)",
+    "download": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00015143/00015143.mp4",
+    "rights": "Published 1906; the Library of Congress: public domain, free to use and reuse.",
+    "evidence": [
+      "Library of Congress 00694408, item.rights: \"The contents of the Library of Congress Before and After the Great Earthquake and Fire: Early Films of San Francisco, 1897 to 1916 Collection are in the public domain and are free to use and reuse.\"",
+      "Library of Congress 00694408: \"[United States : Miles Brothers, 1906].\"",
+      "Silent; the MP4 carries an AAC track of digital silence, so the no-audio skip does not catch it (batch B is ingested with transcription off)"
+    ],
+    "bytes": 226536580,
+    "seconds": 579.46
+  }
+}

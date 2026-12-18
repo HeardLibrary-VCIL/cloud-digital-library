@@ -1,0 +1,236 @@
+{
+  "seed/boulder-colorado.tif": {
+    "item": "https://www.loc.gov/item/2008679706/",
+    "title": "Boulder, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/18300/18305u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/pikes-peak-from-gateway.tif": {
+    "item": "https://www.loc.gov/item/2008676347/",
+    "title": "Pike's Peak from Gateway, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/17800/17847u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/longs-peak-from-mont-alto.tif": {
+    "item": "https://www.loc.gov/item/2008678209/",
+    "title": "Long's Peak from Mont Alto, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/18000/18009u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/ouray-colorado.tif": {
+    "item": "https://www.loc.gov/item/2008678205/",
+    "title": "Ouray, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/18000/18005u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/cripple-creek-colorado.tif": {
+    "item": "https://www.loc.gov/item/2008679704/",
+    "title": "Cripple Creek, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/18300/18303u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/seven-falls-cheyenne-canyon.tif": {
+    "item": "https://www.loc.gov/item/2008678056/",
+    "title": "Seven Falls, Cheyenne Canyon, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/17800/17856u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/marshall-pass-colorado.tif": {
+    "item": "https://www.loc.gov/item/2008679705/",
+    "title": "Marshall Pass, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/18300/18304u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/box-canon-ouray.tif": {
+    "item": "https://www.loc.gov/item/2008676324/",
+    "title": "Box Cañon, Ouray, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/17800/17824u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/upsilon-peak-estes-park.tif": {
+    "item": "https://www.loc.gov/item/2008676343/",
+    "title": "Upsilon Peak, Estes' Park, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/17800/17843u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/grays-and-torreys-peaks.tif": {
+    "item": "https://www.loc.gov/item/2008679696/",
+    "title": "Colorado. Gray's and Torrey's Peaks",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/18200/18295u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/aspen-silver-mines.tif": {
+    "item": "https://www.loc.gov/item/2008678057/",
+    "title": "Colorado. Aspen silver mines",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/17800/17857u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/burros-at-silver-mine.tif": {
+    "item": "https://www.loc.gov/item/2008678064/",
+    "title": "Colorado. Burros at silver mine",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/17800/17864u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "live/cheyenne-mountain.tif": {
+    "item": "https://www.loc.gov/item/2008676336/",
+    "title": "Cheyenne Mountain, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/17800/17836u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "live/mount-sneffels-range.tif": {
+    "item": "https://www.loc.gov/item/2008678052/",
+    "title": "Mount Sneffles Range, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/17800/17852u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "live/trout-lake-colorado.tif": {
+    "item": "https://www.loc.gov/item/2008678053/",
+    "title": "Trout Lake, Colorado",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/17800/17853u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "live/pikes-peak-avenue-colorado-springs.tif": {
+    "item": "https://www.loc.gov/item/2008679694/",
+    "title": "Pikes Peak Avenue, Colorado Springs",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/18200/18293u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/yellowstone-ranger-naturalist-service.tif": {
+    "item": "https://www.loc.gov/item/2007676133/",
+    "title": "Yellowstone National Park, Ranger Naturalist Service",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/13300/13399u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/zion-ranger-naturalist-service.tif": {
+    "item": "https://www.loc.gov/item/2007676134/",
+    "title": "Zion National Park, Ranger Naturalist Service",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/13400/13400u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/grand-canyon-free-government-service.tif": {
+    "item": "https://www.loc.gov/item/2007676131/",
+    "title": "Grand Canyon National Park, a free government service",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/13300/13397u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/lassen-volcanic-ranger-naturalist-service.tif": {
+    "item": "https://www.loc.gov/item/2007676132/",
+    "title": "Lassen Volcanic National Park, Ranger Naturalist Service",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/ppmsca/13300/13398u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/see-america-visit-the-national-parks.tif": {
+    "item": "https://www.loc.gov/item/98518589/",
+    "title": "See America. Visit the national parks",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/cph/3b40000/3b48000/3b48700/3b48733u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/wild-life-the-national-parks-preserve-all-life.tif": {
+    "item": "https://www.loc.gov/item/92522682/",
+    "title": "Wild life The national parks preserve all life.",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/cph/3b40000/3b48000/3b48900/3b48915u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/dont-kill-our-wild-life.tif": {
+    "item": "https://www.loc.gov/item/92509203/",
+    "title": "Don't kill our wild life",
+    "download": "https://tile.loc.gov/storage-services/master/pnp/cph/3b40000/3b48000/3b48900/3b48901u.tif",
+    "rights": "No known restrictions on publication."
+  },
+  "seed/wizard-of-oz/0001.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0001",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0001/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/wizard-of-oz/0002.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0002",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0002/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/wizard-of-oz/0005.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0005",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0005/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/wizard-of-oz/0007.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0007",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0007/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/wizard-of-oz/0008.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0008",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0008/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/wizard-of-oz/0009.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0009",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0009/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/wizard-of-oz/0011.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0011",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0011/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/wizard-of-oz/0013.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0013",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0013/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/wizard-of-oz/0014.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0014",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0014/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/wizard-of-oz/0015.tif": {
+    "item": "https://www.loc.gov/item/03032405/",
+    "title": "The wonderful Wizard of Oz (1900), page image 0015",
+    "download": "https://tile.loc.gov/image-services/iiif/public:rbc:2006gen32405:0015/full/!3000,3000/0/default.jpg",
+    "rights": "Published 1900; public domain in the United States."
+  },
+  "seed/little-jack-rabbit/0001.tif": {
+    "item": "https://www.loc.gov/item/24012451/",
+    "title": "Little Jack Rabbit's big blue book (1924), page image 0001",
+    "download": "https://tile.loc.gov/image-services/iiif/public:gdcmassbookdig:littlejackrabbit00cory_0:littlejackrabbit00cory_0_0001/full/!3000,3000/0/default.jpg",
+    "rights": "No known restrictions; no copyright renewal found."
+  },
+  "seed/little-jack-rabbit/0002.tif": {
+    "item": "https://www.loc.gov/item/24012451/",
+    "title": "Little Jack Rabbit's big blue book (1924), page image 0002",
+    "download": "https://tile.loc.gov/image-services/iiif/public:gdcmassbookdig:littlejackrabbit00cory_0:littlejackrabbit00cory_0_0002/full/!3000,3000/0/default.jpg",
+    "rights": "No known restrictions; no copyright renewal found."
+  },
+  "seed/little-jack-rabbit/0008.tif": {
+    "item": "https://www.loc.gov/item/24012451/",
+    "title": "Little Jack Rabbit's big blue book (1924), page image 0008",
+    "download": "https://tile.loc.gov/image-services/iiif/public:gdcmassbookdig:littlejackrabbit00cory_0:littlejackrabbit00cory_0_0008/full/!3000,3000/0/default.jpg",
+    "rights": "No known restrictions; no copyright renewal found."
+  },
+  "seed/little-jack-rabbit/0009.tif": {
+    "item": "https://www.loc.gov/item/24012451/",
+    "title": "Little Jack Rabbit's big blue book (1924), page image 0009",
+    "download": "https://tile.loc.gov/image-services/iiif/public:gdcmassbookdig:littlejackrabbit00cory_0:littlejackrabbit00cory_0_0009/full/!3000,3000/0/default.jpg",
+    "rights": "No known restrictions; no copyright renewal found."
+  },
+  "seed/little-jack-rabbit/0011.tif": {
+    "item": "https://www.loc.gov/item/24012451/",
+    "title": "Little Jack Rabbit's big blue book (1924), page image 0011",
+    "download": "https://tile.loc.gov/image-services/iiif/public:gdcmassbookdig:littlejackrabbit00cory_0:littlejackrabbit00cory_0_0011/full/!3000,3000/0/default.jpg",
+    "rights": "No known restrictions; no copyright renewal found."
+  },
+  "seed/little-jack-rabbit/0013.tif": {
+    "item": "https://www.loc.gov/item/24012451/",
+    "title": "Little Jack Rabbit's big blue book (1924), page image 0013",
+    "download": "https://tile.loc.gov/image-services/iiif/public:gdcmassbookdig:littlejackrabbit00cory_0:littlejackrabbit00cory_0_0013/full/!3000,3000/0/default.jpg",
+    "rights": "No known restrictions; no copyright renewal found."
+  }
+}

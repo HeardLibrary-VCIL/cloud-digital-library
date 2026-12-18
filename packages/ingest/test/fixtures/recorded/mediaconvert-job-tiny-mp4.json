@@ -1,0 +1,186 @@
+{
+  "Job": {
+    "AccelerationSettings": {
+      "Mode": "DISABLED"
+    },
+    "AccelerationStatus": "NOT_APPLICABLE",
+    "Arn": "arn:aws:mediaconvert:us-east-1:123456789012:jobs/1791745340580-vvcrj6",
+    "BillingTagsSource": "JOB",
+    "ClientRequestToken": "a7db768a-ee4e-42df-86a3-7546024e0f1d",
+    "CreatedAt": "2026-10-11T15:02:20-04:00",
+    "Id": "1791745340580-vvcrj6",
+    "Messages": {
+      "Info": [],
+      "Warning": []
+    },
+    "OutputGroupDetails": [
+      {
+        "OutputDetails": [
+          {
+            "DurationInMs": 5000,
+            "VideoDetails": {
+              "HeightInPx": 360,
+              "WidthInPx": 640
+            }
+          }
+        ]
+      },
+      {
+        "OutputDetails": [
+          {
+            "DurationInMs": 5000,
+            "VideoDetails": {
+              "HeightInPx": 360,
+              "WidthInPx": 640
+            }
+          }
+        ]
+      }
+    ],
+    "Priority": 0,
+    "Queue": "arn:aws:mediaconvert:us-east-1:123456789012:queues/Default",
+    "Role": "arn:aws:iam::123456789012:role/cdl-s16b-t0-mediaconvert",
+    "Settings": {
+      "Inputs": [
+        {
+          "AudioSelectors": {
+            "Audio Selector 1": {
+              "DefaultSelection": "DEFAULT"
+            }
+          },
+          "FileInput": "s3://cdl-demo-ingest-123456789012/batches/s16b-t0-probe/tiny.mp4",
+          "TimecodeSource": "ZEROBASED",
+          "VideoSelector": {
+            "Rotate": "AUTO"
+          }
+        }
+      ],
+      "OutputGroups": [
+        {
+          "Name": "HLS",
+          "OutputGroupSettings": {
+            "HlsGroupSettings": {
+              "ClientCache": "ENABLED",
+              "CodecSpecification": "RFC_4281",
+              "Destination": "s3://cdl-demo-media-123456789012/media/s16b-t0/mp4/hls/index",
+              "DirectoryStructure": "SINGLE_DIRECTORY",
+              "ManifestCompression": "NONE",
+              "ManifestDurationFormat": "FLOATING_POINT",
+              "MinSegmentLength": 0,
+              "OutputSelection": "MANIFESTS_AND_SEGMENTS",
+              "ProgramDateTime": "EXCLUDE",
+              "SegmentControl": "SEGMENTED_FILES",
+              "SegmentLength": 6,
+              "SegmentLengthControl": "GOP_MULTIPLE",
+              "StreamInfResolution": "INCLUDE"
+            },
+            "Type": "HLS_GROUP_SETTINGS"
+          },
+          "Outputs": [
+            {
+              "AudioDescriptions": [
+                {
+                  "AudioSourceName": "Audio Selector 1",
+                  "CodecSettings": {
+                    "AacSettings": {
+                      "Bitrate": 64000,
+                      "CodingMode": "CODING_MODE_1_0",
+                      "RateControlMode": "CBR",
+                      "SampleRate": 48000
+                    },
+                    "Codec": "AAC"
+                  }
+                }
+              ],
+              "ContainerSettings": {
+                "Container": "M3U8",
+                "M3u8Settings": {}
+              },
+              "NameModifier": "_360p",
+              "VideoDescription": {
+                "AntiAlias": "ENABLED",
+                "CodecSettings": {
+                  "Codec": "H_264",
+                  "H264Settings": {
+                    "CodecLevel": "AUTO",
+                    "CodecProfile": "HIGH",
+                    "FramerateControl": "INITIALIZE_FROM_SOURCE",
+                    "GopSize": 2.0,
+                    "GopSizeUnits": "SECONDS",
+                    "InterlaceMode": "PROGRESSIVE",
+                    "MaxBitrate": 1500000,
+                    "QualityTuningLevel": "SINGLE_PASS_HQ",
+                    "QvbrSettings": {
+                      "QvbrQualityLevel": 7
+                    },
+                    "RateControlMode": "QVBR",
+                    "SceneChangeDetect": "TRANSITION_DETECTION"
+                  }
+                },
+                "Height": 360,
+                "RespondToAfd": "NONE",
+                "ScalingBehavior": "DEFAULT",
+                "Width": 640
+              }
+            }
+          ]
+        },
+        {
+          "Name": "Frames",
+          "OutputGroupSettings": {
+            "FileGroupSettings": {
+              "Destination": "s3://cdl-demo-derivatives-123456789012/work/s16b-t0/mp4/frames/frame"
+            },
+            "Type": "FILE_GROUP_SETTINGS"
+          },
+          "Outputs": [
+            {
+              "ContainerSettings": {
+                "Container": "RAW"
+              },
+              "VideoDescription": {
+                "CodecSettings": {
+                  "Codec": "FRAME_CAPTURE",
+                  "FrameCaptureSettings": {
+                    "FramerateDenominator": 1,
+                    "FramerateNumerator": 1,
+                    "MaxCaptures": 10,
+                    "Quality": 90
+                  }
+                },
+                "Height": 360,
+                "ScalingBehavior": "DEFAULT",
+                "Width": 640
+              }
+            }
+          ]
+        }
+      ],
+      "TimecodeConfig": {
+        "Source": "ZEROBASED"
+      }
+    },
+    "ShareStatus": "NOT_SHARED",
+    "Status": "COMPLETE",
+    "StatusUpdateInterval": "SECONDS_60",
+    "Timing": {
+      "FinishTime": "2026-10-11T15:02:23-04:00",
+      "StartTime": "2026-10-11T15:02:21-04:00",
+      "SubmitTime": "2026-10-11T15:02:20-04:00"
+    },
+    "UserMetadata": {
+      "cdlStage": "cdl-demo",
+      "purpose": "s16b-t0"
+    },
+    "Warnings": [
+      {
+        "Code": 230001,
+        "Count": 1
+      },
+      {
+        "Code": 230005,
+        "Count": 1
+      }
+    ]
+  }
+}

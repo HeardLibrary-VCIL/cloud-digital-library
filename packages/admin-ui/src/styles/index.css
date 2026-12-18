@@ -1,0 +1,15 @@
+/*
+ * The staff UI's stylesheet: Tailwind CSS v4 (theme, preflight and utilities), the shadcn/ui
+ * variants, the brand tokens and the app's base styles.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import 'tw-animate-css';
+@import './shadcn.css';
+@import './tokens.css';
+@import './base.css';
+
+@source '../';

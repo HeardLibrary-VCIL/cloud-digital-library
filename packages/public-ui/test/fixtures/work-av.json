@@ -1,0 +1,14 @@
+{
+  "id": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9e",
+  "accessionNumber": "COU-AV-0001",
+  "title": "Commencement, 1962",
+  "workType": "video",
+  "behavior": null,
+  "yearStart": 1962,
+  "yearEnd": 1962,
+  "representativeFileSetId": "0199c5a4-7e1f-7c3a-9d2e-000000000011",
+  "collections": [],
+  "mods": { "titleInfo": [{ "title": "Commencement, 1962" }], "typeOfResource": ["moving image"] },
+  "profileVersion": "0.1.0",
+  "updatedAt": "2026-10-09T20:09:58.711Z"
+}

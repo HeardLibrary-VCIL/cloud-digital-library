@@ -1,0 +1,3 @@
+ALTER TABLE "ingest_batches" ADD COLUMN "publish_on_completion" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "ingest_batches" ADD COLUMN "collection_id" uuid;--> statement-breakpoint
+ALTER TABLE "ingest_batches" ADD CONSTRAINT "ingest_batches_collection_id_collections_id_fk" FOREIGN KEY ("collection_id") REFERENCES "public"."collections"("id") ON DELETE set null ON UPDATE no action;

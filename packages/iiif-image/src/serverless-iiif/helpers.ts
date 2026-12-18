@@ -1,0 +1,128 @@
+// Copyright 2019 Northwestern University
+// SPDX-License-Identifier: Apache-2.0
+//
+// Vendored from samvera/serverless-iiif src/helpers.ts at
+// 98f20a27a5830e1eb34ef4280cc1f88718513340 (see LICENSE and README.md in this directory).
+// Modified by Cloud Digital Library contributors, 2026: ported to the repository's strict
+// TypeScript settings (index-signature access, explicit empty-string handling); no change in
+// behaviour.
+
+import util from 'node:util';
+import type { LambdaEvent, LambdaResponse } from './contracts.js';
+
+const BrowserAutoFetchPatterns = [
+  // Favicons
+  /^\/favicon(?:-\d+x\d+)?\.(?:ico|png|svg)(?:$|[?#])/i,
+
+  // Apple / Android icons
+  /^\/apple-touch-icon(?:-precomposed)?(?:-\d+x\d+)?\.png(?:$|[?#])/i,
+  /^\/(?:android-chrome|mstile)-\d+x\d+\.png(?:$|[?#])/i,
+
+  // Safari pinned tab, MS browser config
+  /^\/safari-pinned-tab\.svg(?:$|[?#])/i,
+  /^\/browserconfig\.xml(?:$|[?#])/i,
+
+  // Web app manifests
+  /^\/(?:site\.webmanifest|manifest\.json)(?:$|[?#])/i,
+
+  // Common text metadata
+  /^\/(?:robots|humans)\.txt(?:$|[?#])/i,
+
+  // Service worker
+  /^\/service-worker(?:\.min)?\.js(?:$|[?#])/i,
+
+  // Apple app association
+  /^\/apple-app-site-association(?:\.json)?(?:$|[?#])/i,
+
+  // Well-known endpoints
+  /^\/\.well-known\/(?:change-password|security\.txt|assetlinks\.json|apple-app-site-association|openid-configuration|webfinger)(?:$|[?#])/i,
+];
+
+const SafelistedResponseHeaders =
+  'cache-control,content-language,content-length,content-type,date,expires,last-modified,pragma';
+
+const CorsDefaults: Record<string, string> = {
+  AllowCredentials: 'false',
+  AllowOrigin: '*',
+  AllowHeaders: '*',
+  ExposeHeaders: SafelistedResponseHeaders,
+  MaxAge: '3600',
+};
+
+const DefaultPorts: Record<string, string> = {
+  http: '80',
+  https: '443',
+};
+
+/** An environment variable, treating the empty string as unset (as upstream's `||` does). */
+const env = (name: string): string | undefined => {
+  const value = process.env[name];
+  return value === undefined || value === '' ? undefined : value;
+};
+
+export const corsSetting = (name: string): string => {
+  return env(`cors${name}`) ?? CorsDefaults[name] ?? '';
+};
+
+export const getHeaderValue = (
+  event: LambdaEvent,
+  header: string,
+  defaultValue: string | null = null,
+): string | null => {
+  const headers = event.headers as Record<string, string | undefined> | undefined;
+  const headerName = Object.keys(headers ?? {}).find((h) => h.toLowerCase() === header);
+  if (headerName) return headers?.[headerName] ?? defaultValue;
+  return defaultValue;
+};
+
+export const allowOriginValue = (corsAllowOrigin: string, event: LambdaEvent): string => {
+  if (corsAllowOrigin === 'REFLECT_ORIGIN') {
+    return getHeaderValue(event, 'origin', '*') ?? '*';
+  }
+  return corsAllowOrigin;
+};
+
+export const addCorsHeaders = (event: LambdaEvent, response: LambdaResponse): LambdaResponse => {
+  response.headers = {
+    ...response.headers,
+    'Access-Control-Allow-Credentials': corsSetting('AllowCredentials'),
+    'Access-Control-Allow-Origin': allowOriginValue(corsSetting('AllowOrigin'), event),
+    'Access-Control-Allow-Headers': corsSetting('AllowHeaders'),
+    'Access-Control-Expose-Headers': corsSetting('ExposeHeaders'),
+    'Access-Control-Max-Age': corsSetting('MaxAge'),
+  };
+  return response;
+};
+
+export const eventPath = (event: LambdaEvent): string => {
+  return event.requestContext.http.path.replace(/\/*$/, '');
+};
+
+export const getUri = (event: LambdaEvent): string => {
+  const scheme = getHeaderValue(event, 'x-forwarded-proto', 'http') ?? 'http';
+  let host =
+    env('forceHost') ?? getHeaderValue(event, 'x-forwarded-host') ?? getHeaderValue(event, 'host');
+  let port: string | null | undefined;
+  if (host?.includes(':')) {
+    const [name, hostPort] = host.split(':');
+    host = name ?? null;
+    port = hostPort;
+  } else {
+    port = getHeaderValue(event, 'x-forwarded-port', DefaultPorts[scheme] ?? null);
+  }
+  const uri = new URL(`${scheme}://${host ?? ''}:${port ?? ''}${eventPath(event)}`).toString();
+  return uri;
+};
+
+export const parseDensity = (value?: string): number | undefined => {
+  const result = Number(value);
+  if (isNaN(result) || result < 0) return undefined;
+  return result;
+};
+
+export const isBrowserAutoFetch = (path: string): boolean => {
+  return BrowserAutoFetchPatterns.some((re) => re.test(path));
+};
+
+export const inspect = (obj: unknown): string =>
+  util.inspect(obj, { depth: Infinity, compact: false });

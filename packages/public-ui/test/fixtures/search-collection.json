@@ -1,0 +1,173 @@
+{
+  "total": 6,
+  "sort": "title",
+  "items": [
+    {
+      "id": "01a12249-05fa-7225-9304-ab11fac88a5c",
+      "accessionNumber": "WPA-0003",
+      "title": "Grand Canyon National Park, a free government service",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1938,
+      "yearEnd": 1938,
+      "representativeFileSetId": "01a12249-063b-7c19-8ac2-c234ca671254",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05fa-7beb-88ea-63a0ef24f545",
+      "accessionNumber": "WPA-0004",
+      "title": "Lassen Volcanic National Park, Ranger Naturalist Service",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1938,
+      "yearEnd": 1938,
+      "representativeFileSetId": "01a12249-063b-7534-b80b-db9ecaf0123f",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05fa-7f2d-a779-84aaf0ffc9b4",
+      "accessionNumber": "WPA-0005",
+      "title": "See America. Visit the national parks",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1936,
+      "yearEnd": 1940,
+      "representativeFileSetId": "01a12249-063b-768a-b186-ea8e1f3b465f",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05fb-79c0-b0fe-9c5904d58408",
+      "accessionNumber": "WPA-0006",
+      "title": "Wild life: the national parks preserve all life",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1936,
+      "yearEnd": 1940,
+      "representativeFileSetId": "01a12249-063b-7403-b94e-7c98e1262491",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-78d6-b804-e29328603ba8",
+      "accessionNumber": "WPA-0001",
+      "title": "Yellowstone National Park, Ranger Naturalist Service",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1938,
+      "yearEnd": 1938,
+      "representativeFileSetId": "01a12249-063b-766d-836c-0e60be47313d",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-7703-828c-453cad3cdb3a",
+      "accessionNumber": "WPA-0002",
+      "title": "Zion National Park, Ranger Naturalist Service",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1939,
+      "yearEnd": 1939,
+      "representativeFileSetId": "01a12249-063b-7bc9-9f95-54a2c9ada46c",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    }
+  ],
+  "facets": {
+    "subject": [
+      { "value": "National parks & reserves", "label": "National parks & reserves", "count": 5 },
+      { "value": "Cliffs", "label": "Cliffs", "count": 1 },
+      { "value": "Deer", "label": "Deer", "count": 1 },
+      { "value": "Forests", "label": "Forests", "count": 1 },
+      { "value": "Geysers", "label": "Geysers", "count": 1 },
+      {
+        "value": "Grand Canyon National Park (Ariz.)",
+        "label": "Grand Canyon National Park (Ariz.)",
+        "count": 1
+      },
+      {
+        "value": "Lassen Volcanic National Park (Calif.)",
+        "label": "Lassen Volcanic National Park (Calif.)",
+        "count": 1
+      },
+      { "value": "Rock formations", "label": "Rock formations", "count": 1 },
+      { "value": "Tourism", "label": "Tourism", "count": 1 },
+      { "value": "Volcanoes", "label": "Volcanoes", "count": 1 },
+      { "value": "Waterfalls", "label": "Waterfalls", "count": 1 },
+      { "value": "Wildlife conservation", "label": "Wildlife conservation", "count": 1 },
+      {
+        "value": "Yellowstone National Park (Wyo.)",
+        "label": "Yellowstone National Park (Wyo.)",
+        "count": 1
+      },
+      { "value": "Zion National Park (Utah)", "label": "Zion National Park (Utah)", "count": 1 }
+    ],
+    "name": [
+      { "value": "Powell, C. Don (Chester)", "label": "Powell, C. Don (Chester)", "count": 3 },
+      { "value": "Federal Art Project", "label": "Federal Art Project", "count": 1 },
+      { "value": "Herzog, Harry", "label": "Herzog, Harry", "count": 1 },
+      { "value": "Nicholson, Frank S.", "label": "Nicholson, Frank S.", "count": 1 },
+      {
+        "value": "United States. National Park Service",
+        "label": "United States. National Park Service",
+        "count": 1
+      }
+    ],
+    "genre": [
+      { "value": "Screen prints", "label": "Screen prints", "count": 6 },
+      { "value": "Travel posters", "label": "Travel posters", "count": 5 },
+      { "value": "Posters", "label": "Posters", "count": 1 }
+    ],
+    "language": [],
+    "collection": [
+      {
+        "value": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+        "label": "National Park Posters of the WPA Era",
+        "count": 6
+      }
+    ],
+    "year": [
+      { "value": "1930-1939", "label": "1930s", "count": 6 },
+      { "value": "1940-1949", "label": "1940s", "count": 2 }
+    ]
+  },
+  "nextCursor": null
+}

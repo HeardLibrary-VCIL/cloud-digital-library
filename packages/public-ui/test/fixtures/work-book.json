@@ -1,0 +1,51 @@
+{
+  "id": "01a12249-05fb-779e-bb90-84fa9661c32c",
+  "accessionNumber": "RBK-0002",
+  "title": "Little Jack Rabbit's big blue book",
+  "workType": "image",
+  "behavior": "paged",
+  "yearStart": 1924,
+  "yearEnd": 1924,
+  "representativeFileSetId": "01a12249-063c-7bdf-a65b-3098a06d7215",
+  "collections": [
+    {
+      "id": "01a12249-b0bc-71a7-bfeb-8f07c2f63fb2",
+      "slug": "childrens-books",
+      "title": "Children's Books, 1900-1924"
+    }
+  ],
+  "mods": {
+    "name": [{ "role": ["aut"], "type": "personal", "namePart": "Cory, David, 1872-1966" }],
+    "genre": [{ "value": "Juvenile literature", "authority": "lcsh" }],
+    "subject": [
+      { "kind": "topic", "value": "Animals--Juvenile fiction", "authority": "lcsh" },
+      { "kind": "topic", "value": "Rabbits--Juvenile fiction", "authority": "lcsh" }
+    ],
+    "language": ["eng"],
+    "location": {
+      "url": [{ "value": "https://www.loc.gov/item/24012451/", "access": "object in context" }],
+      "shelfLocator": "PZ10.3.C819 Lj",
+      "physicalLocation": "Library of Congress General Collections"
+    },
+    "titleInfo": [{ "title": "Little Jack Rabbit's big blue book" }],
+    "identifier": [{ "type": "lccn", "value": "24012451" }],
+    "originInfo": {
+      "place": ["New York"],
+      "publisher": ["Grosset & Dunlap"],
+      "dateIssued": "1924"
+    },
+    "typeOfResource": ["text"],
+    "accessCondition": [
+      {
+        "uri": "http://rightsstatements.org/vocab/NoC-US/1.0/",
+        "type": "use and reproduction",
+        "value": "No known restrictions; no copyright renewal found (Library of Congress rights advisory)."
+      }
+    ],
+    "physicalDescription": {
+      "extent": ["x, 277 pages, frontispiece (portrait), illustrations, color plates ; 23 cm"]
+    }
+  },
+  "profileVersion": "0.1.0",
+  "updatedAt": "2026-10-09T20:10:06.136Z"
+}

@@ -1,0 +1,452 @@
+{
+  "total": 20,
+  "sort": "title",
+  "items": [
+    {
+      "id": "01a12249-05f5-7cc7-b251-57498c1ac822",
+      "accessionNumber": "PHC-0001",
+      "title": "Boulder, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1900,
+      "yearEnd": 1900,
+      "representativeFileSetId": "01a12249-0639-77c9-bad3-66b1f7555f92",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-7e6a-81fa-1629dcfefb78",
+      "accessionNumber": "PHC-0008",
+      "title": "Box Cañon, Ouray, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063b-7009-b21b-c3ef06a3e816",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-753e-ad68-753983c3ba42",
+      "accessionNumber": "PHC-0011",
+      "title": "Colorado. Aspen silver mines",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063b-7835-83a7-04b1d2cf794d",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-73ca-83a9-4e6ba5a13cad",
+      "accessionNumber": "PHC-0012",
+      "title": "Colorado. Burros at silver mine",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063b-7e2e-af31-2381eeb90fd1",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-77dc-a225-9ff4753d3d91",
+      "accessionNumber": "PHC-0010",
+      "title": "Colorado. Gray's and Torrey's Peaks",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1898,
+      "representativeFileSetId": "01a12249-063b-7ef7-b25e-bf671d17f057",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f7-7650-9d15-0c4d2e5ff2a4",
+      "accessionNumber": "PHC-0005",
+      "title": "Cripple Creek, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1900,
+      "yearEnd": 1900,
+      "representativeFileSetId": "01a12249-063a-7d91-8391-6541249a136b",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05fa-7225-9304-ab11fac88a5c",
+      "accessionNumber": "WPA-0003",
+      "title": "Grand Canyon National Park, a free government service",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1938,
+      "yearEnd": 1938,
+      "representativeFileSetId": "01a12249-063b-7c19-8ac2-c234ca671254",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05fa-7beb-88ea-63a0ef24f545",
+      "accessionNumber": "WPA-0004",
+      "title": "Lassen Volcanic National Park, Ranger Naturalist Service",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1938,
+      "yearEnd": 1938,
+      "representativeFileSetId": "01a12249-063b-7534-b80b-db9ecaf0123f",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05fb-779e-bb90-84fa9661c32c",
+      "accessionNumber": "RBK-0002",
+      "title": "Little Jack Rabbit's big blue book",
+      "workType": "image",
+      "behavior": "paged",
+      "yearStart": 1924,
+      "yearEnd": 1924,
+      "representativeFileSetId": "01a12249-063c-7bdf-a65b-3098a06d7215",
+      "collections": [
+        {
+          "id": "01a12249-b0bc-71a7-bfeb-8f07c2f63fb2",
+          "slug": "childrens-books",
+          "title": "Children's Books, 1900-1924"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f7-72ab-9835-5a1829c491b7",
+      "accessionNumber": "PHC-0003",
+      "title": "Long's Peak from Mont Alto, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1901,
+      "yearEnd": 1901,
+      "representativeFileSetId": "01a12249-063a-7709-8777-93e01a4c9442",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-7034-816b-85991756bcc4",
+      "accessionNumber": "PHC-0007",
+      "title": "Marshall Pass, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1899,
+      "yearEnd": 1899,
+      "representativeFileSetId": "01a12249-063a-7b4b-96bf-b5d3addd6b92",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f7-7b28-a458-f7cf6dacc755",
+      "accessionNumber": "PHC-0004",
+      "title": "Ouray, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1901,
+      "yearEnd": 1901,
+      "representativeFileSetId": "01a12249-063a-7b52-ba0d-07146134fca8",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f7-793f-b3b0-50fe4c3c6742",
+      "accessionNumber": "PHC-0002",
+      "title": "Pike's Peak from Gateway, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063a-750c-8c53-7344f5fee42d",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05fa-7f2d-a779-84aaf0ffc9b4",
+      "accessionNumber": "WPA-0005",
+      "title": "See America. Visit the national parks",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1936,
+      "yearEnd": 1940,
+      "representativeFileSetId": "01a12249-063b-768a-b186-ea8e1f3b465f",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-7654-9857-bd62688fad88",
+      "accessionNumber": "PHC-0006",
+      "title": "Seven Falls, Cheyenne Canyon, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063a-7902-af49-2f44df8e698c",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05fb-75d9-8b99-56073a963587",
+      "accessionNumber": "RBK-0001",
+      "title": "The wonderful Wizard of Oz",
+      "workType": "image",
+      "behavior": "paged",
+      "yearStart": 1900,
+      "yearEnd": 1900,
+      "representativeFileSetId": "01a12249-063b-7da7-abca-7e2a556eed35",
+      "collections": [
+        {
+          "id": "01a12249-b0bc-71a7-bfeb-8f07c2f63fb2",
+          "slug": "childrens-books",
+          "title": "Children's Books, 1900-1924"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-76ba-ae96-9141bcefc3d1",
+      "accessionNumber": "PHC-0009",
+      "title": "Upsilon Peak, Estes' Park, Colorado",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1898,
+      "yearEnd": 1905,
+      "representativeFileSetId": "01a12249-063b-7a96-8543-761d47ed1ea0",
+      "collections": [
+        {
+          "id": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+          "slug": "colorado-photochroms",
+          "title": "Colorado in Photochrom, 1898-1905"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05fb-79c0-b0fe-9c5904d58408",
+      "accessionNumber": "WPA-0006",
+      "title": "Wild life: the national parks preserve all life",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1936,
+      "yearEnd": 1940,
+      "representativeFileSetId": "01a12249-063b-7403-b94e-7c98e1262491",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-78d6-b804-e29328603ba8",
+      "accessionNumber": "WPA-0001",
+      "title": "Yellowstone National Park, Ranger Naturalist Service",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1938,
+      "yearEnd": 1938,
+      "representativeFileSetId": "01a12249-063b-766d-836c-0e60be47313d",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    },
+    {
+      "id": "01a12249-05f9-7703-828c-453cad3cdb3a",
+      "accessionNumber": "WPA-0002",
+      "title": "Zion National Park, Ranger Naturalist Service",
+      "workType": "image",
+      "behavior": "individuals",
+      "yearStart": 1939,
+      "yearEnd": 1939,
+      "representativeFileSetId": "01a12249-063b-7bc9-9f95-54a2c9ada46c",
+      "collections": [
+        {
+          "id": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+          "slug": "wpa-national-park-posters",
+          "title": "National Park Posters of the WPA Era"
+        }
+      ],
+      "score": null
+    }
+  ],
+  "facets": {
+    "subject": [
+      { "value": "Mountains", "label": "Mountains", "count": 8 },
+      { "value": "National parks & reserves", "label": "National parks & reserves", "count": 5 },
+      { "value": "Waterfalls", "label": "Waterfalls", "count": 3 },
+      { "value": "Canyons", "label": "Canyons", "count": 2 },
+      { "value": "Cities & towns", "label": "Cities & towns", "count": 2 },
+      { "value": "Silver mining", "label": "Silver mining", "count": 2 },
+      { "value": "Animals--Juvenile fiction", "label": "Animals--Juvenile fiction", "count": 1 },
+      { "value": "Aspen (Colo.)", "label": "Aspen (Colo.)", "count": 1 },
+      { "value": "Boulder (Colo.)", "label": "Boulder (Colo.)", "count": 1 },
+      { "value": "Cliffs", "label": "Cliffs", "count": 1 },
+      { "value": "Colorado", "label": "Colorado", "count": 1 },
+      { "value": "Colorado Springs (Colo.)", "label": "Colorado Springs (Colo.)", "count": 1 },
+      { "value": "Cripple Creek (Colo.)", "label": "Cripple Creek (Colo.)", "count": 1 },
+      { "value": "Deer", "label": "Deer", "count": 1 },
+      { "value": "Donkeys", "label": "Donkeys", "count": 1 },
+      { "value": "Estes Park (Colo.)", "label": "Estes Park (Colo.)", "count": 1 },
+      { "value": "Forests", "label": "Forests", "count": 1 },
+      { "value": "Garden of the Gods (Colo.)", "label": "Garden of the Gods (Colo.)", "count": 1 },
+      { "value": "Geysers", "label": "Geysers", "count": 1 },
+      {
+        "value": "Grand Canyon National Park (Ariz.)",
+        "label": "Grand Canyon National Park (Ariz.)",
+        "count": 1
+      }
+    ],
+    "name": [
+      { "value": "Detroit Photographic Co.", "label": "Detroit Photographic Co.", "count": 12 },
+      { "value": "Powell, C. Don (Chester)", "label": "Powell, C. Don (Chester)", "count": 3 },
+      {
+        "value": "Baum, L. Frank (Lyman Frank), 1856-1919",
+        "label": "Baum, L. Frank (Lyman Frank), 1856-1919",
+        "count": 1
+      },
+      { "value": "Cory, David, 1872-1966", "label": "Cory, David, 1872-1966", "count": 1 },
+      {
+        "value": "Denslow, W. W. (William Wallace), 1856-1915",
+        "label": "Denslow, W. W. (William Wallace), 1856-1915",
+        "count": 1
+      },
+      { "value": "Federal Art Project", "label": "Federal Art Project", "count": 1 },
+      { "value": "Herzog, Harry", "label": "Herzog, Harry", "count": 1 },
+      { "value": "Nicholson, Frank S.", "label": "Nicholson, Frank S.", "count": 1 },
+      {
+        "value": "United States. National Park Service",
+        "label": "United States. National Park Service",
+        "count": 1
+      }
+    ],
+    "genre": [
+      { "value": "Photochrom prints", "label": "Photochrom prints", "count": 12 },
+      { "value": "Screen prints", "label": "Screen prints", "count": 6 },
+      { "value": "Travel posters", "label": "Travel posters", "count": 5 },
+      { "value": "Panoramic views", "label": "Panoramic views", "count": 4 },
+      { "value": "Juvenile literature", "label": "Juvenile literature", "count": 2 },
+      { "value": "Fantasy fiction", "label": "Fantasy fiction", "count": 1 },
+      { "value": "Posters", "label": "Posters", "count": 1 }
+    ],
+    "language": [{ "value": "eng", "label": "eng", "count": 2 }],
+    "collection": [
+      {
+        "value": "01a12249-8935-7b7b-a3ca-797cf6ed4eeb",
+        "label": "Colorado in Photochrom, 1898-1905",
+        "count": 12
+      },
+      {
+        "value": "01a12249-a15a-7ffa-8c74-2a04c4bbd1a2",
+        "label": "National Park Posters of the WPA Era",
+        "count": 6
+      },
+      {
+        "value": "01a12249-b0bc-71a7-bfeb-8f07c2f63fb2",
+        "label": "Children's Books, 1900-1924",
+        "count": 2
+      }
+    ],
+    "year": [
+      { "value": "1890-1899", "label": "1890s", "count": 8 },
+      { "value": "1900-1909", "label": "1900s", "count": 11 },
+      { "value": "1920-1929", "label": "1920s", "count": 1 },
+      { "value": "1930-1939", "label": "1930s", "count": 6 },
+      { "value": "1940-1949", "label": "1940s", "count": 2 }
+    ]
+  },
+  "nextCursor": null
+}

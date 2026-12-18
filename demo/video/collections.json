@@ -1,0 +1,11 @@
+[
+  {
+    "slug": "moving-images-demo",
+    "title": "Moving Images: Demo",
+    "description": "Five public-domain films for the demo of searching speech in video: a 1941 Public Health Service film on dental health, a 1943 Office of War Information film narrated by a jeep, Universal Newsreel on John Glenn's 1962 orbital flight, the U.S. Forest Service's Smoke Jumpers (1949) from CU Boulder Libraries, and a silent 1906 ride down Market Street in San Francisco.",
+    "published": true,
+    "featured": false,
+    "representative": "VID-0004",
+    "works": ["VID-0001", "VID-0002", "VID-0003", "VID-0004", "VID-0005"]
+  }
+]

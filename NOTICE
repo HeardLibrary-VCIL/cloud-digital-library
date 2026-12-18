@@ -1,0 +1,59 @@
+Cloud Digital Library
+Copyright (c) 2026 Cloud Digital Library contributors
+
+This project is licensed under the MIT License (see LICENSE).
+
+Parts of this project are copied or adapted from third-party open source
+projects. Those files keep their original license, copyright headers and, where
+the source ships one, a LICENSE file next to them. Each one is listed in
+THIRD_PARTY_LICENSES.md together with its upstream source, license and the
+evidence for that license.
+
+Third-party code currently included:
+
+  - packages/iiif-image/src/serverless-iiif/*.ts
+    From samvera/serverless-iiif (https://github.com/samvera/serverless-iiif),
+    commit 98f20a27a5830e1eb34ef4280cc1f88718513340, modified.
+    Copyright 2019 Northwestern University.
+    Licensed under the Apache License, Version 2.0 (see the LICENSE file in that
+    directory). The files carry headers describing the modifications.
+
+  - packages/ingest/src/pyramid/create-tiled-tiff.ts
+    From samvera/serverless-iiif src/utils/create-tiled-tiff.ts, same commit,
+    modified. Copyright 2019 Northwestern University.
+    Licensed under the Apache License, Version 2.0 (see the LICENSE file in that
+    directory). The file carries a header describing the modifications.
+
+  - packages/admin-ui/src/components/ui/*.tsx, src/hooks/use-mobile.ts and
+    src/styles/shadcn.css
+    From the shadcn/ui registry (https://github.com/shadcn-ui/ui), style
+    base-nova, commit 2d3f1cd436b18ea12f24130de4df781355925b08, modified.
+    Copyright (c) 2023 shadcn. Licensed under the MIT License (see the
+    LICENSE.md file in src/components/ui).
+
+  - packages/admin-ui/src/styles/base.css
+    Adapted from Tailwind CSS 4.3.3 preflight.css
+    (https://github.com/tailwindlabs/tailwindcss). Copyright (c) Tailwind Labs,
+    Inc. Licensed under the MIT License.
+
+The deployed IIIF image and ingest pyramid Lambdas also contain third-party npm
+packages under their own licenses, including libvips (LGPL-3.0-or-later,
+dynamically linked);
+see THIRD_PARTY_LICENSES.md.
+
+Test fixtures (used only by tests, never shipped):
+
+  - packages/domain/test/xsd/mods-3-8.xsd, xlink.xsd: XML schemas published by
+    the Library of Congress (U.S. government works).
+  - packages/domain/test/xsd/xml.xsd: the W3C schema for the xml: namespace,
+    Copyright (c) World Wide Web Consortium; W3C Software and Document License.
+  - packages/iiif-image/test/fixtures/67352ccc-d1b0-11e1-89ae-279075081939.png:
+    the IIIF Image API validator test image, from IIIF/image-validator
+    (https://github.com/IIIF/image-validator), commit
+    f05e365a1cb28f8707cbd50466a86d8f611d1ab8, unmodified; Apache License 2.0.
+
+Planned inclusions (added by the slice that copies them, see ADR 0006):
+
+  - nulib/dc-api-v2 api/src/handlers/oai/* (verb, error and envelope scaffolding)
+    MIT License as declared in api/package.json; copyright as stated upstream.
+    (slice S10)

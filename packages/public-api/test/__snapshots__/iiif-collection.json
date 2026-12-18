@@ -1,0 +1,66 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/collections/0199c5a4-7e1f-7c3a-9d2e-0000000000c1",
+  "type": "Collection",
+  "label": {
+    "none": [
+      "Boulder"
+    ]
+  },
+  "summary": {
+    "none": [
+      "Photographs of Boulder."
+    ]
+  },
+  "thumbnail": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000001/full/!300,300/0/default.jpg",
+      "type": "Image",
+      "format": "image/jpeg",
+      "service": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000001",
+          "type": "ImageService3",
+          "profile": "level2"
+        }
+      ]
+    }
+  ],
+  "seeAlso": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/collections/0199c5a4-7e1f-7c3a-9d2e-0000000000c1",
+      "type": "Dataset",
+      "format": "application/json",
+      "label": {
+        "en": [
+          "Collection record (Cloud Digital Library Public API)"
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "https://d111111abcdef8.cloudfront.net/api/v1/iiif/manifests/0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d",
+      "type": "Manifest",
+      "label": {
+        "none": [
+          "The Flatirons: from Chautauqua Park"
+        ]
+      },
+      "thumbnail": [
+        {
+          "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000002/full/max/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "service": [
+            {
+              "id": "https://d111111abcdef8.cloudfront.net/iiif/3/0199c5a4-7e1f-7c3a-9d2e-000000000002",
+              "type": "ImageService3",
+              "profile": "level2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

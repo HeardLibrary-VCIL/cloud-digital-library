@@ -1,0 +1,5316 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Cloud Digital Library Admin API",
+    "version": "1.0.0",
+    "description": "Staff API for works, collections, ingest batches and metadata exports and imports (build plan §6.6). Every operation needs a Cognito access token; `x-cdl-minimum-role` names the lowest group (viewer < editor < admin) allowed. Errors are RFC 9457 problem details. Writes use optimistic concurrency: send the ETag you read as If-Match.",
+    "license": { "name": "MIT", "url": "https://opensource.org/license/mit" }
+  },
+  "servers": [{ "url": "/api/admin/v1" }],
+  "components": {
+    "securitySchemes": {
+      "cognito": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "A Cognito access token of the stage user pool, checked by the HTTP API JWT authorizer."
+      }
+    },
+    "schemas": {
+      "Me": {
+        "type": "object",
+        "properties": {
+          "sub": { "type": "string" },
+          "username": { "type": "string", "example": "jdoe" },
+          "groups": { "type": "array", "items": { "type": "string" } },
+          "role": { "type": ["string", "null"], "enum": ["viewer", "editor", "admin", null] }
+        },
+        "required": ["sub", "username", "groups", "role"]
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "example": "urn:cdl:problem:precondition-failed" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string" },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "in": { "type": "string", "enum": ["body", "path", "query", "header"] },
+                "pointer": { "type": "string", "example": "/mods/titleInfo/0/title" },
+                "message": { "type": "string" }
+              },
+              "required": ["in", "pointer", "message"]
+            }
+          }
+        },
+        "required": ["type", "title", "status"],
+        "description": "RFC 9457 problem details. Types: urn:cdl:problem:bad-request, urn:cdl:problem:validation, urn:cdl:problem:unauthorized, urn:cdl:problem:forbidden, urn:cdl:problem:not-found, urn:cdl:problem:conflict, urn:cdl:problem:invalid-state, urn:cdl:problem:precondition-failed, urn:cdl:problem:payload-too-large, urn:cdl:problem:invalid-reference, urn:cdl:problem:precondition-required, urn:cdl:problem:database-resuming, urn:cdl:problem:internal."
+      },
+      "CodedTerm": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "http://rightsstatements.org/vocab/InC/1.0/" },
+          "code": { "type": "string", "example": "InC" },
+          "label": { "type": "string", "example": "In Copyright" },
+          "description": { "type": ["string", "null"] },
+          "deprecated": { "type": "boolean" }
+        },
+        "required": ["id", "code", "label", "description", "deprecated"]
+      },
+      "CodedTermScheme": {
+        "type": "string",
+        "enum": ["rights_statement", "license", "marc_relator"]
+      },
+      "CollectionPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CollectionSummary" }
+          },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` for the next page; `null` on the last page."
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "CollectionSummary": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Collection" },
+          {
+            "type": "object",
+            "properties": {
+              "workCount": { "type": "integer", "minimum": 0 },
+              "thumbnailFileSetIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+                },
+                "maxItems": 2,
+                "description": "Up to two file sets with an image pyramid, for `/iiif/3/{id}/…` thumbnails: the representative work’s first, then the members’ in collection order."
+              }
+            },
+            "required": ["workCount", "thumbnailFileSetIds"]
+          }
+        ]
+      },
+      "Visibility": { "type": "string", "enum": ["public", "institution", "private"] },
+      "Collection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "example": "chautauqua-photographs"
+          },
+          "title": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "visibility": { "$ref": "#/components/schemas/Visibility" },
+          "published": { "type": "boolean" },
+          "featured": { "type": "boolean" },
+          "representativeWorkId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "createdBy": { "type": ["string", "null"], "example": "jdoe" },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "updatedBy": { "type": ["string", "null"], "example": "jdoe" }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "description",
+          "visibility",
+          "published",
+          "featured",
+          "representativeWorkId",
+          "version",
+          "createdAt",
+          "createdBy",
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "CollectionCreate": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "example": "chautauqua-photographs"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+          },
+          "description": { "type": ["string", "null"], "minLength": 1, "maxLength": 10000 },
+          "visibility": { "$ref": "#/components/schemas/Visibility" },
+          "published": { "type": "boolean" },
+          "featured": { "type": "boolean" },
+          "representativeWorkId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          }
+        },
+        "required": ["slug", "title"],
+        "additionalProperties": false
+      },
+      "CollectionPatch": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "example": "chautauqua-photographs"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+          },
+          "description": { "type": ["string", "null"], "minLength": 1, "maxLength": 10000 },
+          "visibility": { "$ref": "#/components/schemas/Visibility" },
+          "published": { "type": "boolean" },
+          "featured": { "type": "boolean" },
+          "representativeWorkId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Present fields replace their values."
+      },
+      "Membership": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "workId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "position": { "type": "integer", "minimum": 1 },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          }
+        },
+        "required": ["collectionId", "workId", "position", "createdAt"]
+      },
+      "MembershipPut": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Defaults to after the last member (new) or unchanged (existing)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkSummaryPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/WorkSummary" } },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` for the next page; `null` on the last page."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Matching works, with `facets=true`."
+          },
+          "facets": { "$ref": "#/components/schemas/WorkFacets" }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "WorkSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "accessionNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S(?:[^\\r\\n]*\\S)?$",
+            "example": "COU-PH-0001"
+          },
+          "title": { "type": ["string", "null"] },
+          "workType": { "$ref": "#/components/schemas/WorkType" },
+          "visibility": { "$ref": "#/components/schemas/Visibility" },
+          "published": { "type": "boolean" },
+          "version": { "type": "integer", "minimum": 1 },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "accessionNumber",
+          "title",
+          "workType",
+          "visibility",
+          "published",
+          "version",
+          "updatedAt"
+        ]
+      },
+      "WorkType": { "type": "string", "enum": ["image", "audio", "video", "document"] },
+      "WorkFacets": {
+        "type": "object",
+        "properties": {
+          "visibility": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkFacetValue" },
+            "description": "Every visibility, zero counts included."
+          },
+          "published": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkFacetValue" },
+            "description": "`true` then `false`, zero counts included."
+          },
+          "collection": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkFacetValue" },
+            "description": "Collections of any visibility (value: id, label: title), most frequent first."
+          },
+          "genre": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkFacetValue" },
+            "description": "Genres, most frequent first."
+          },
+          "year": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkFacetValue" },
+            "description": "Decades (value: `1890-1899`) in order; works whose dates span more than a century are not counted here."
+          }
+        },
+        "required": ["visibility", "published", "collection", "genre", "year"]
+      },
+      "WorkFacetValue": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Pass back as the matching `f.*` parameter."
+          },
+          "label": { "type": "string" },
+          "count": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["value", "label", "count"]
+      },
+      "Work": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "accessionNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S(?:[^\\r\\n]*\\S)?$",
+            "example": "COU-PH-0001"
+          },
+          "workType": { "$ref": "#/components/schemas/WorkType" },
+          "behavior": { "$ref": "#/components/schemas/WorkBehavior" },
+          "visibility": { "$ref": "#/components/schemas/Visibility" },
+          "published": { "type": "boolean" },
+          "profileVersion": { "type": "string" },
+          "mods": { "$ref": "#/components/schemas/ModsRecord" },
+          "representativeFileSetId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "yearStart": { "type": ["integer", "null"] },
+          "yearEnd": { "type": ["integer", "null"] },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "createdBy": { "type": ["string", "null"], "example": "jdoe" },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "updatedBy": { "type": ["string", "null"], "example": "jdoe" }
+        },
+        "required": [
+          "id",
+          "accessionNumber",
+          "workType",
+          "behavior",
+          "visibility",
+          "published",
+          "profileVersion",
+          "mods",
+          "representativeFileSetId",
+          "yearStart",
+          "yearEnd",
+          "version",
+          "createdAt",
+          "createdBy",
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "WorkBehavior": {
+        "type": ["string", "null"],
+        "enum": ["individuals", "paged", "continuous", null]
+      },
+      "ModsRecord": {
+        "$id": "urn:cdl:mods-profile:0.1.0",
+        "$comment": "Generated from packages/domain/src/profile.ts; do not edit. Rules JSON Schema cannot express (EDTF validity, exactly one primary title, rights URIs, XML-safe text) are enforced by validateRecord in @cdl/domain.",
+        "type": "object",
+        "properties": {
+          "titleInfo": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "title": "Title type",
+                  "description": "Absent for the primary title",
+                  "type": "string",
+                  "enum": ["abbreviated", "translated", "alternative", "uniform"]
+                },
+                "nonSort": {
+                  "title": "Non-sorting prefix",
+                  "description": "e.g. The",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "title": "Title"
+                },
+                "subTitle": {
+                  "title": "Subtitle",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "partNumber": {
+                  "title": "Part number",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "partName": {
+                  "title": "Part name",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "required": ["title"],
+              "additionalProperties": false,
+              "title": "Title"
+            },
+            "title": "Titles"
+          },
+          "name": {
+            "title": "Names",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "title": "Name type",
+                  "type": "string",
+                  "enum": ["personal", "corporate", "conference", "family"]
+                },
+                "namePart": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "title": "Name",
+                  "description": "Display form, e.g. Smith, Jane, 1850-1920"
+                },
+                "role": {
+                  "title": "Roles",
+                  "description": "MARC relator codes (id.loc.gov/vocabulary/relators)",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "type": "array",
+                  "items": { "type": "string", "pattern": "^[a-z]{3}$" }
+                },
+                "authority": {
+                  "title": "Authority",
+                  "description": "e.g. lcsh, naf, aat, tgn",
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+                },
+                "authorityURI": {
+                  "title": "Authority URI",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^https?:\\/\\/\\S+$",
+                  "format": "uri"
+                },
+                "valueURI": {
+                  "title": "Value URI",
+                  "description": "e.g. an id.loc.gov URI",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^https?:\\/\\/\\S+$",
+                  "format": "uri"
+                }
+              },
+              "required": ["namePart"],
+              "additionalProperties": false,
+              "title": "Name"
+            }
+          },
+          "typeOfResource": {
+            "title": "Types of resource",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "text",
+                "cartographic",
+                "notated music",
+                "sound recording",
+                "sound recording-musical",
+                "sound recording-nonmusical",
+                "still image",
+                "moving image",
+                "three dimensional object",
+                "software, multimedia",
+                "mixed material"
+              ]
+            }
+          },
+          "genre": {
+            "title": "Genres",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "title": "Term"
+                },
+                "authority": {
+                  "title": "Authority",
+                  "description": "e.g. lcsh, naf, aat, tgn",
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+                },
+                "authorityURI": {
+                  "title": "Authority URI",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^https?:\\/\\/\\S+$",
+                  "format": "uri"
+                },
+                "valueURI": {
+                  "title": "Value URI",
+                  "description": "e.g. an id.loc.gov URI",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^https?:\\/\\/\\S+$",
+                  "format": "uri"
+                }
+              },
+              "required": ["value"],
+              "additionalProperties": false,
+              "title": "Term"
+            }
+          },
+          "originInfo": {
+            "type": "object",
+            "properties": {
+              "dateCreated": {
+                "title": "Date created",
+                "type": "string",
+                "maxLength": 100,
+                "format": "edtf",
+                "description": "Extended Date/Time Format, levels 0 and 1"
+              },
+              "dateIssued": {
+                "title": "Date issued",
+                "type": "string",
+                "maxLength": 100,
+                "format": "edtf",
+                "description": "Extended Date/Time Format, levels 0 and 1"
+              },
+              "place": {
+                "title": "Places",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "publisher": {
+                "title": "Publishers",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "edition": {
+                "title": "Edition",
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              }
+            },
+            "additionalProperties": false,
+            "title": "Origin"
+          },
+          "language": {
+            "title": "Languages",
+            "description": "ISO 639-2/B codes",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z]{3}$" }
+          },
+          "physicalDescription": {
+            "type": "object",
+            "properties": {
+              "extent": {
+                "title": "Extent",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              },
+              "form": {
+                "title": "Form",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "maxLength": 2000,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                      "title": "Term"
+                    },
+                    "authority": {
+                      "title": "Authority",
+                      "description": "e.g. lcsh, naf, aat, tgn",
+                      "type": "string",
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+                    },
+                    "authorityURI": {
+                      "title": "Authority URI",
+                      "type": "string",
+                      "maxLength": 2000,
+                      "pattern": "^https?:\\/\\/\\S+$",
+                      "format": "uri"
+                    },
+                    "valueURI": {
+                      "title": "Value URI",
+                      "description": "e.g. an id.loc.gov URI",
+                      "type": "string",
+                      "maxLength": 2000,
+                      "pattern": "^https?:\\/\\/\\S+$",
+                      "format": "uri"
+                    }
+                  },
+                  "required": ["value"],
+                  "additionalProperties": false,
+                  "title": "Term"
+                }
+              },
+              "internetMediaType": {
+                "title": "Internet media types",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": { "type": "string", "pattern": "^[a-z]+\\/[a-z0-9.+-]+$" }
+              },
+              "digitalOrigin": {
+                "title": "Digital origin",
+                "type": "string",
+                "enum": [
+                  "born digital",
+                  "reformatted digital",
+                  "digitized microfilm",
+                  "digitized other analog"
+                ]
+              },
+              "note": {
+                "title": "Physical description notes",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "title": "Physical description"
+          },
+          "abstract": {
+            "title": "Abstracts",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": { "type": "string", "maxLength": 20000, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" }
+          },
+          "note": {
+            "title": "Notes",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "title": "Note type",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 20000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "title": "Note"
+                }
+              },
+              "required": ["value"],
+              "additionalProperties": false,
+              "title": "Note"
+            }
+          },
+          "subject": {
+            "title": "Subjects",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["topic", "geographic", "temporal", "name"],
+                  "title": "Subject kind"
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "title": "Subject"
+                },
+                "nameType": {
+                  "title": "Name type (name subjects)",
+                  "type": "string",
+                  "enum": ["personal", "corporate", "conference", "family"]
+                },
+                "authority": {
+                  "title": "Authority",
+                  "description": "e.g. lcsh, naf, aat, tgn",
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+                },
+                "authorityURI": {
+                  "title": "Authority URI",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^https?:\\/\\/\\S+$",
+                  "format": "uri"
+                },
+                "valueURI": {
+                  "title": "Value URI",
+                  "description": "e.g. an id.loc.gov URI",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^https?:\\/\\/\\S+$",
+                  "format": "uri"
+                }
+              },
+              "required": ["kind", "value"],
+              "additionalProperties": false,
+              "title": "Subject",
+              "description": "One heading component per subject"
+            }
+          },
+          "relatedItem": {
+            "title": "Related items",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": { "type": "string", "enum": ["host"], "title": "Relation" },
+                "title": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "title": "Title"
+                },
+                "identifier": {
+                  "title": "Identifier",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "url": {
+                  "title": "URL",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^https?:\\/\\/\\S+$",
+                  "format": "uri"
+                }
+              },
+              "required": ["type", "title"],
+              "additionalProperties": false,
+              "title": "Related item",
+              "description": "The host collection or finding aid"
+            }
+          },
+          "identifier": {
+            "title": "Identifiers",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "title": "Identifier type",
+                  "description": "e.g. local, uri",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                  "title": "Identifier"
+                }
+              },
+              "required": ["value"],
+              "additionalProperties": false,
+              "title": "Identifier"
+            }
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "physicalLocation": {
+                "title": "Physical location",
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "shelfLocator": {
+                "title": "Shelf locator",
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "url": {
+                "title": "URLs",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "maxLength": 2000,
+                      "pattern": "^https?:\\/\\/\\S+$",
+                      "format": "uri",
+                      "title": "URL"
+                    },
+                    "usage": { "title": "Usage", "type": "string", "enum": ["primary"] },
+                    "access": {
+                      "title": "Access",
+                      "type": "string",
+                      "enum": ["preview", "raw object", "object in context"]
+                    },
+                    "note": {
+                      "title": "URL note",
+                      "type": "string",
+                      "maxLength": 2000,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                    }
+                  },
+                  "required": ["value"],
+                  "additionalProperties": false,
+                  "title": "URL"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "title": "Location"
+          },
+          "accessCondition": {
+            "title": "Access conditions",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["use and reproduction", "restriction on access"],
+                  "title": "Access condition type"
+                },
+                "value": {
+                  "title": "Statement",
+                  "type": "string",
+                  "maxLength": 20000,
+                  "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+                },
+                "uri": {
+                  "title": "Rights URI",
+                  "description": "rightsstatements.org or creativecommons.org URI",
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^https?:\\/\\/\\S+$",
+                  "format": "uri"
+                }
+              },
+              "required": ["type"],
+              "additionalProperties": false,
+              "title": "Access condition"
+            }
+          }
+        },
+        "required": ["titleInfo"],
+        "additionalProperties": false,
+        "title": "CU MODS profile 0.1.0",
+        "description": "Descriptive metadata for a Cloud Digital Library work: a JSON view of a MODS 3.8 subset."
+      },
+      "WorkCreate": {
+        "type": "object",
+        "properties": {
+          "accessionNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S(?:[^\\r\\n]*\\S)?$",
+            "example": "COU-PH-0001"
+          },
+          "mods": { "$ref": "#/components/schemas/ModsRecord" },
+          "workType": { "$ref": "#/components/schemas/WorkType" },
+          "behavior": { "$ref": "#/components/schemas/WorkBehavior" },
+          "visibility": { "$ref": "#/components/schemas/Visibility" }
+        },
+        "required": ["accessionNumber", "mods"],
+        "additionalProperties": false
+      },
+      "WorkPatch": {
+        "type": "object",
+        "properties": {
+          "accessionNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S(?:[^\\r\\n]*\\S)?$",
+            "example": "COU-PH-0001"
+          },
+          "mods": { "$ref": "#/components/schemas/ModsRecord" },
+          "workType": { "$ref": "#/components/schemas/WorkType" },
+          "behavior": { "$ref": "#/components/schemas/WorkBehavior" },
+          "visibility": { "$ref": "#/components/schemas/Visibility" },
+          "published": {
+            "type": "boolean",
+            "description": "Publishing a work with visibility `public` shows it in the Public API."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Present fields replace their values; `mods` is whole."
+      },
+      "WorkRevisionPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/WorkRevision" } },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` for the next page; `null` on the last page."
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "WorkRevision": {
+        "type": "object",
+        "properties": {
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "createdBy": { "type": ["string", "null"], "example": "jdoe" },
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The work as it was after this version was written."
+          }
+        },
+        "required": ["version", "createdAt", "createdBy", "snapshot"]
+      },
+      "BatchPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/Batch" } },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` for the next page; `null` on the last page."
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "Batch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "label": { "type": ["string", "null"] },
+          "status": { "$ref": "#/components/schemas/BatchStatus" },
+          "rowCount": { "type": "integer", "minimum": 0 },
+          "okCount": { "type": "integer", "minimum": 0 },
+          "errorCount": { "type": "integer", "minimum": 0 },
+          "issues": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Issue" },
+            "description": "Problems with the sheet as a whole."
+          },
+          "sheetKey": { "type": ["string", "null"], "description": "The validated sheet in S3." },
+          "validatedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "approvedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "approvedBy": { "type": ["string", "null"], "example": "jdoe" },
+          "publishOnCompletion": {
+            "type": "boolean",
+            "description": "Set at approval: each work is published once its last file set is processed."
+          },
+          "collectionId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d",
+            "description": "Set at approval: each work is added to this collection once its last file set is processed (null: none, or the collection was deleted)."
+          },
+          "processing": { "$ref": "#/components/schemas/BatchProcessingResolved" },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "createdBy": { "type": ["string", "null"], "example": "jdoe" },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "updatedBy": { "type": ["string", "null"], "example": "jdoe" }
+        },
+        "required": [
+          "id",
+          "label",
+          "status",
+          "rowCount",
+          "okCount",
+          "errorCount",
+          "issues",
+          "sheetKey",
+          "validatedAt",
+          "approvedAt",
+          "approvedBy",
+          "publishOnCompletion",
+          "collectionId",
+          "processing",
+          "version",
+          "createdAt",
+          "createdBy",
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "BatchStatus": {
+        "type": "string",
+        "enum": [
+          "created",
+          "validating",
+          "invalid",
+          "valid",
+          "approved",
+          "running",
+          "completed",
+          "completed_with_errors",
+          "failed"
+        ]
+      },
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string", "example": "file-missing" },
+          "message": { "type": "string", "example": "was not uploaded to this batch" },
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Spreadsheet row (the header is 1)."
+          },
+          "column": { "type": "string", "example": "filename" },
+          "repeat": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based position in a repeat."
+          }
+        },
+        "required": ["code", "message"],
+        "description": "A validation problem. `code` is stable; see ADR 0023 for the list of sheet and row codes."
+      },
+      "BatchProcessingResolved": {
+        "type": "object",
+        "properties": {
+          "transcribe": {
+            "type": "boolean",
+            "description": "Transcribe the speech of each video and audio access file with Amazon Transcribe (about $0.36 per hour of audio), for search inside the recordings. Files without an audio track are never sent."
+          }
+        },
+        "required": ["transcribe"],
+        "description": "How the batch's files are processed, set at approval (defaults before it: off)."
+      },
+      "BatchCreate": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BatchDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Batch" },
+          {
+            "type": "object",
+            "properties": {
+              "rowCounts": {
+                "type": "object",
+                "properties": {
+                  "pending": { "type": "integer", "minimum": 0 },
+                  "valid": { "type": "integer", "minimum": 0 },
+                  "invalid": { "type": "integer", "minimum": 0 },
+                  "processing": { "type": "integer", "minimum": 0 },
+                  "completed": { "type": "integer", "minimum": 0 },
+                  "failed": { "type": "integer", "minimum": 0 }
+                },
+                "description": "Rows per status: validation and processing progress."
+              }
+            },
+            "required": ["rowCounts"]
+          }
+        ]
+      },
+      "Uploads": {
+        "type": "object",
+        "properties": {
+          "sheet": { "$ref": "#/components/schemas/Upload" },
+          "files": { "type": "array", "items": { "$ref": "#/components/schemas/FileUpload" } },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          }
+        },
+        "required": ["sheet", "files", "expiresAt"]
+      },
+      "Upload": {
+        "type": ["object", "null"],
+        "properties": {
+          "key": { "type": "string", "description": "Object key in the stage ingest bucket." },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Presigned URL: PUT the bytes here."
+          },
+          "method": { "type": "string", "enum": ["PUT"] },
+          "headers": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "description": "Send exactly these headers; Content-Length must equal `size`."
+          }
+        },
+        "required": ["key", "url", "method", "headers"]
+      },
+      "FileUpload": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Upload" },
+          { "type": "object", "properties": { "path": { "type": "string" } }, "required": ["path"] }
+        ]
+      },
+      "UploadsRequest": {
+        "type": "object",
+        "properties": {
+          "sheet": {
+            "type": "object",
+            "properties": { "size": { "type": "integer", "minimum": 1, "maximum": 10485760 } },
+            "required": ["size"],
+            "additionalProperties": false,
+            "description": "Request a URL for the sheet (text/csv) of this size in bytes."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "The file's path within the batch, as the sheet's `filename` column names it.",
+                  "example": "box 1/0001.tif"
+                },
+                "contentType": {
+                  "type": "string",
+                  "maxLength": 255,
+                  "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*\\/[a-z0-9][a-z0-9!#$&^_.+-]*$",
+                  "example": "image/tiff"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5368709120,
+                  "description": "Exact size in bytes."
+                }
+              },
+              "required": ["path", "contentType", "size"],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "BatchApprove": {
+        "type": "object",
+        "properties": {
+          "publishOnCompletion": {
+            "type": "boolean",
+            "description": "Publish each work when its last file set is processed (default false). Works with a failed file set stay unpublished."
+          },
+          "collectionId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d",
+            "description": "Add each work to this collection, after its last member, when its last file set is processed (default none)."
+          },
+          "processing": { "$ref": "#/components/schemas/BatchProcessing" }
+        },
+        "additionalProperties": false,
+        "description": "Completion options (ADR 0044) and processing options. Approving again at the new version is a no-op; naming other options than the approval recorded is a conflict (409)."
+      },
+      "BatchProcessing": {
+        "type": "object",
+        "properties": {
+          "transcribe": {
+            "type": "boolean",
+            "description": "Transcribe the speech of each video and audio access file with Amazon Transcribe (about $0.36 per hour of audio), for search inside the recordings. Files without an audio track are never sent. Default false."
+          }
+        },
+        "additionalProperties": false,
+        "description": "How the batch's files are processed. More options may follow, each optional."
+      },
+      "BatchRowPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/BatchRow" } },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` for the next page; `null` on the last page."
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "BatchRow": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "minimum": 2,
+            "description": "Spreadsheet row (the header is 1)."
+          },
+          "status": { "$ref": "#/components/schemas/RowStatus" },
+          "data": { "$ref": "#/components/schemas/IngestRowData" },
+          "errors": { "type": "array", "items": { "$ref": "#/components/schemas/Issue" } },
+          "workId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "fileSetId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          }
+        },
+        "required": ["row", "status", "data", "errors", "workId", "fileSetId"]
+      },
+      "RowStatus": {
+        "type": "string",
+        "enum": ["pending", "valid", "invalid", "processing", "completed", "failed"]
+      },
+      "IngestRowData": {
+        "type": "object",
+        "properties": {
+          "cells": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "description": "Every non-empty cell of the row, by column header."
+          },
+          "workAccessionNumber": { "type": "string" },
+          "fileAccessionNumber": { "type": "string" },
+          "filename": { "type": "string" },
+          "role": { "type": "string", "enum": ["A", "P"] },
+          "label": { "type": "string" },
+          "workRow": { "type": "integer", "description": "The row that describes the work." },
+          "work": {
+            "type": "object",
+            "properties": {
+              "workType": { "$ref": "#/components/schemas/WorkType" },
+              "visibility": { "$ref": "#/components/schemas/Visibility" },
+              "behavior": { "$ref": "#/components/schemas/WorkBehavior" },
+              "mods": { "$ref": "#/components/schemas/ModsRecord" }
+            },
+            "required": ["workType", "visibility", "behavior", "mods"],
+            "description": "The work to create, on its describing row once valid."
+          },
+          "file": {
+            "type": "object",
+            "properties": {
+              "key": { "type": "string" },
+              "size": { "type": "integer", "minimum": 0 },
+              "etag": { "type": "string" },
+              "mime": { "type": "string", "example": "image/tiff" }
+            },
+            "required": ["key", "size", "etag", "mime"],
+            "description": "The uploaded file as validation found it."
+          },
+          "warnings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Issue" },
+            "description": "What validation noticed but does not refuse, such as a \"|\" that split an abstract or a note."
+          }
+        },
+        "required": ["cells"]
+      },
+      "BulkResult": {
+        "type": "object",
+        "properties": {
+          "matched": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Works of the selection this request reached."
+          },
+          "changed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Of those, the works it changed; the others were already as requested."
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "description": "Requested work ids that are no works (work id selections)."
+          },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Send the same body with this `cursor` to continue; `null` when the selection is done."
+          }
+        },
+        "required": ["matched", "changed", "missing", "nextCursor"],
+        "description": "Each changed work got a new version (ETag), a revision, its search document rebuilt and its outbox event, as the single-work write gives it."
+      },
+      "BulkSelection": {
+        "anyOf": [
+          { "$ref": "#/components/schemas/BulkWorkIds" },
+          { "$ref": "#/components/schemas/BulkBatch" }
+        ],
+        "description": "Up to 5000 work ids, or a batch. Send the same body again with `cursor` set to the last `nextCursor` until it is null."
+      },
+      "BulkWorkIds": {
+        "type": "object",
+        "properties": {
+          "workIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "minItems": 1,
+            "maxItems": 5000,
+            "description": "These works (ids that are no works are listed in `missing`)."
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The `nextCursor` of the previous response, to continue; absent to start."
+          }
+        },
+        "required": ["workIds"],
+        "additionalProperties": false
+      },
+      "BulkBatch": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d",
+            "description": "Every work this ingest batch created."
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The `nextCursor` of the previous response, to continue; absent to start."
+          }
+        },
+        "required": ["batchId"],
+        "additionalProperties": false
+      },
+      "FileSetList": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/FileSet" } }
+        },
+        "required": ["items"]
+      },
+      "FileSet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "role": { "$ref": "#/components/schemas/FileSetRole" },
+          "rank": { "type": "integer" },
+          "accessionNumber": { "type": "string" },
+          "label": { "type": ["string", "null"] },
+          "mime": { "type": ["string", "null"] },
+          "size": { "type": ["integer", "null"] },
+          "width": { "type": ["integer", "null"] },
+          "height": { "type": ["integer", "null"] },
+          "status": { "type": "string", "enum": ["pending", "processing", "complete", "failed"] },
+          "hasImage": {
+            "type": "boolean",
+            "description": "The file set has its own image (an image, a video poster, a PDF cover): `/iiif/3/{id}/info.json` serves it."
+          },
+          "mediaKind": {
+            "type": ["string", "null"],
+            "enum": ["image", "video", "audio", "pdf", "other", null],
+            "description": "What the file holds, from its sniffed media type; null until processed."
+          },
+          "durationMs": {
+            "type": ["integer", "null"],
+            "description": "Running time of video and audio."
+          },
+          "pageCount": {
+            "type": ["integer", "null"],
+            "description": "Pages of a PDF; list them with `/works/{id}/file-sets/{fileSetId}/pages`."
+          },
+          "media": {
+            "type": ["object", "null"],
+            "additionalProperties": {},
+            "description": "What MediaConvert Probe found in a video or audio file: container, duration, video (codec, size, display size, frame rate, interlacing, rotation) and audio (codec, channels, sample rate)."
+          },
+          "delivery": { "$ref": "#/components/schemas/FileSetDelivery" },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "rank",
+          "accessionNumber",
+          "label",
+          "mime",
+          "size",
+          "width",
+          "height",
+          "status",
+          "hasImage",
+          "mediaKind",
+          "durationMs",
+          "pageCount",
+          "media",
+          "delivery",
+          "updatedAt"
+        ]
+      },
+      "FileSetRole": {
+        "type": "string",
+        "enum": ["A", "P"],
+        "description": "`A` access, `P` preservation."
+      },
+      "FileSetDelivery": {
+        "type": "object",
+        "properties": {
+          "hls": {
+            "type": "string",
+            "description": "Same-origin path of the HLS main playlist (`/media/.../hls/index.m3u8`)."
+          },
+          "captions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "language": { "type": "string" }, "path": { "type": "string" } },
+              "required": ["language", "path"]
+            },
+            "description": "WebVTT caption tracks, by language."
+          },
+          "download": { "type": "string", "description": "Path of the download copy." }
+        },
+        "required": ["captions"],
+        "description": "What the stage serves of the file set at `/media/*` (ADR 0032)."
+      },
+      "FileSetPageList": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/FileSetPage" } },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` for the next page; `null` on the last page."
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "FileSetPage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d",
+            "description": "The page image: `/iiif/3/{id}/info.json` once complete."
+          },
+          "seq": { "type": "integer", "minimum": 1, "description": "Page number, from 1." },
+          "label": {
+            "type": ["string", "null"],
+            "description": "The PDF's page label, else `p. N`."
+          },
+          "width": { "type": ["integer", "null"] },
+          "height": { "type": ["integer", "null"] },
+          "status": { "type": "string", "enum": ["pending", "complete", "failed"] },
+          "textEngine": {
+            "type": ["string", "null"],
+            "enum": ["pdf:text-layer", "textract:DetectDocumentText", null],
+            "description": "Where the page's text came from (S16e): the PDF's own text layer, or Textract's OCR of the page; null while the page has none. Read it with `.../pages/{seq}/text`."
+          }
+        },
+        "required": ["id", "seq", "label", "width", "height", "status", "textEngine"]
+      },
+      "FileSetPageText": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d",
+            "description": "The page image (`/iiif/3/{pageId}`)."
+          },
+          "seq": { "type": "integer", "minimum": 1 },
+          "label": { "type": ["string", "null"] },
+          "width": {
+            "type": ["integer", "null"],
+            "description": "Width of the page image, in pixels."
+          },
+          "height": { "type": ["integer", "null"] },
+          "engine": { "type": "string", "enum": ["pdf:text-layer", "textract:DetectDocumentText"] },
+          "text": {
+            "type": "string",
+            "description": "The text in reading order, a line per line."
+          },
+          "words": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PageWord" },
+            "description": "The words in reading order."
+          },
+          "confidence": {
+            "type": ["number", "null"],
+            "description": "Mean word confidence of OCR (0-100); null for a text layer."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "pageId",
+          "seq",
+          "label",
+          "width",
+          "height",
+          "engine",
+          "text",
+          "words",
+          "confidence",
+          "updatedAt"
+        ]
+      },
+      "PageWord": {
+        "type": "array",
+        "prefixItems": [
+          { "type": "integer", "minimum": 0 },
+          { "type": "integer", "minimum": 0 },
+          { "type": "integer", "minimum": 0 },
+          { "type": "integer", "minimum": 0 },
+          { "type": "string" },
+          { "type": "number", "minimum": 0, "maximum": 100 }
+        ],
+        "description": "A word of a page: `[x, y, w, h, word, confidence]`, the box in the pixels of the page image (its IIIF canvas), confidence 0-100 (100 for a text layer).",
+        "example": [150, 268, 64, 33, "Chautauqua", 99.6]
+      },
+      "FileSetOrder": {
+        "type": "object",
+        "properties": {
+          "role": { "$ref": "#/components/schemas/FileSetRole" },
+          "fileSetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "maxItems": 10000,
+            "description": "Every file set of the role, once each, in the new order."
+          }
+        },
+        "required": ["role", "fileSetIds"],
+        "additionalProperties": false
+      },
+      "WorkCollectionList": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/WorkCollection" } }
+        },
+        "required": ["items"]
+      },
+      "WorkCollection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "example": "chautauqua-photographs"
+          },
+          "title": { "type": "string" },
+          "position": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["id", "slug", "title", "position"]
+      },
+      "ExportPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/Export" } },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` for the next page; `null` on the last page."
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "Export": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "format": { "$ref": "#/components/schemas/ExportFormat" },
+          "status": { "$ref": "#/components/schemas/ExportStatus" },
+          "selection": { "$ref": "#/components/schemas/ExportSelection" },
+          "workCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Works the selection matched."
+          },
+          "processedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Works written so far."
+          },
+          "fileName": {
+            "type": ["string", "null"],
+            "description": "The download name, once completed."
+          },
+          "size": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "description": "Bytes, once completed."
+          },
+          "error": { "type": ["string", "null"] },
+          "downloadUrl": {
+            "type": ["string", "null"],
+            "format": "uri",
+            "description": "A presigned URL of the file, valid for 5 minutes; only on `GET /exports/{id}` of a completed export."
+          },
+          "startedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "finishedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "createdBy": { "type": ["string", "null"], "example": "jdoe" }
+        },
+        "required": [
+          "id",
+          "format",
+          "status",
+          "selection",
+          "workCount",
+          "processedCount",
+          "fileName",
+          "size",
+          "error",
+          "downloadUrl",
+          "startedAt",
+          "finishedAt",
+          "version",
+          "createdAt",
+          "createdBy"
+        ]
+      },
+      "ExportFormat": {
+        "type": "string",
+        "enum": ["csv", "mods"],
+        "description": "`csv`: the metadata sheet (re-importable); `mods`: a zip of MODS 3.8 documents."
+      },
+      "ExportStatus": { "type": "string", "enum": ["queued", "running", "completed", "failed"] },
+      "ExportSelection": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Keywords or an accession-number prefix, as `GET /works?q=`."
+          },
+          "collectionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d",
+            "description": "Only members of this collection."
+          },
+          "workIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "minItems": 1,
+            "maxItems": 1000,
+            "description": "Only these works."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Every given filter applies; none exports every work."
+      },
+      "ExportCreate": {
+        "type": "object",
+        "properties": {
+          "format": { "$ref": "#/components/schemas/ExportFormat" },
+          "selection": { "$ref": "#/components/schemas/ExportSelection" }
+        },
+        "required": ["format"],
+        "additionalProperties": false
+      },
+      "MetadataImportPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/MetadataImport" } },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` for the next page; `null` on the last page."
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "MetadataImport": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "label": { "type": ["string", "null"] },
+          "status": { "$ref": "#/components/schemas/ImportStatus" },
+          "rowCount": { "type": "integer", "minimum": 0 },
+          "updatedCount": { "type": "integer", "minimum": 0 },
+          "unchangedCount": { "type": "integer", "minimum": 0 },
+          "errorCount": { "type": "integer", "minimum": 0 },
+          "issues": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Issue" },
+            "description": "Problems with the sheet as a whole."
+          },
+          "startedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "startedBy": { "type": ["string", "null"], "example": "jdoe" },
+          "finishedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          },
+          "createdBy": { "type": ["string", "null"], "example": "jdoe" }
+        },
+        "required": [
+          "id",
+          "label",
+          "status",
+          "rowCount",
+          "updatedCount",
+          "unchangedCount",
+          "errorCount",
+          "issues",
+          "startedAt",
+          "startedBy",
+          "finishedAt",
+          "version",
+          "createdAt",
+          "createdBy"
+        ]
+      },
+      "ImportStatus": {
+        "type": "string",
+        "enum": [
+          "created",
+          "validating",
+          "invalid",
+          "applying",
+          "completed",
+          "completed_with_errors",
+          "failed"
+        ]
+      },
+      "ImportCreated": {
+        "type": "object",
+        "properties": {
+          "import": { "$ref": "#/components/schemas/MetadataImport" },
+          "upload": { "$ref": "#/components/schemas/SheetUpload" },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-08T12:00:00.000Z"
+          }
+        },
+        "required": ["import", "upload", "expiresAt"]
+      },
+      "SheetUpload": {
+        "type": "object",
+        "properties": {
+          "key": { "type": "string", "description": "Object key in the stage ingest bucket." },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Presigned URL: PUT the bytes here."
+          },
+          "method": { "type": "string", "enum": ["PUT"] },
+          "headers": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "description": "Send exactly these headers; Content-Length must equal `size`."
+          }
+        },
+        "required": ["key", "url", "method", "headers"]
+      },
+      "ImportCreate": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+          },
+          "sheet": {
+            "type": "object",
+            "properties": { "size": { "type": "integer", "minimum": 1, "maximum": 10485760 } },
+            "required": ["size"],
+            "additionalProperties": false,
+            "description": "The sheet (text/csv) to upload, by its exact size in bytes."
+          }
+        },
+        "required": ["sheet"],
+        "additionalProperties": false
+      },
+      "ImportRowPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ImportRow" } },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` for the next page; `null` on the last page."
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "ImportRow": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "minimum": 2,
+            "description": "Spreadsheet row (the header is 1)."
+          },
+          "status": { "$ref": "#/components/schemas/ImportRowStatus" },
+          "workId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+          },
+          "accessionNumber": { "type": ["string", "null"] },
+          "expectedVersion": {
+            "type": ["integer", "null"],
+            "description": "The version the sheet names."
+          },
+          "newVersion": {
+            "type": ["integer", "null"],
+            "description": "The version the import wrote."
+          },
+          "errors": { "type": "array", "items": { "$ref": "#/components/schemas/Issue" } }
+        },
+        "required": [
+          "row",
+          "status",
+          "workId",
+          "accessionNumber",
+          "expectedVersion",
+          "newVersion",
+          "errors"
+        ]
+      },
+      "ImportRowStatus": {
+        "type": "string",
+        "enum": ["valid", "unchanged", "invalid", "updated", "failed"],
+        "description": "Validation: `valid` (will change), `unchanged` or `invalid`; applying: `updated` or `failed`."
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "works": {
+            "type": "object",
+            "properties": {
+              "total": { "type": "integer", "minimum": 0 },
+              "published": { "type": "integer", "minimum": 0 },
+              "public": { "type": "integer", "minimum": 0 },
+              "institution": { "type": "integer", "minimum": 0 },
+              "private": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["total", "published", "public", "institution", "private"]
+          },
+          "collections": {
+            "type": "object",
+            "properties": {
+              "total": { "type": "integer", "minimum": 0 },
+              "published": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["total", "published"]
+          },
+          "fileSets": {
+            "type": "object",
+            "properties": {
+              "total": { "type": "integer", "minimum": 0 },
+              "withImage": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["total", "withImage"]
+          },
+          "attention": {
+            "type": "object",
+            "properties": {
+              "batches": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/DashboardBatch" },
+                "description": "Invalid, valid (awaiting approval), completed with errors or failed."
+              },
+              "unpublishedCollections": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/DashboardCollection" }
+              },
+              "unpublishedWorks": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/DashboardWork" }
+              }
+            },
+            "required": ["batches", "unpublishedCollections", "unpublishedWorks"]
+          },
+          "recentWorks": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DashboardWork" }
+          },
+          "recentCollections": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DashboardCollection" }
+          }
+        },
+        "required": [
+          "works",
+          "collections",
+          "fileSets",
+          "attention",
+          "recentWorks",
+          "recentCollections"
+        ]
+      },
+      "DashboardBatch": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "label": { "type": ["string", "null"] },
+          "status": { "$ref": "#/components/schemas/BatchStatus" },
+          "rowCount": { "type": "integer", "minimum": 0 },
+          "errorCount": { "type": "integer", "minimum": 0 },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "label", "status", "rowCount", "errorCount", "updatedAt"]
+      },
+      "DashboardCollection": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "published": { "type": "boolean" },
+          "workCount": { "type": "integer", "minimum": 0 },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "thumbnailFileSetId": { "type": ["string", "null"], "format": "uuid" }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "published",
+          "workCount",
+          "updatedAt",
+          "thumbnailFileSetId"
+        ]
+      },
+      "DashboardWork": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "accessionNumber": { "type": "string" },
+          "title": { "type": ["string", "null"] },
+          "visibility": { "$ref": "#/components/schemas/Visibility" },
+          "published": { "type": "boolean" },
+          "version": { "type": "integer", "minimum": 1 },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "thumbnailFileSetId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "A file set with an image pyramid, for `/iiif/3/{id}/…` thumbnails."
+          }
+        },
+        "required": [
+          "id",
+          "accessionNumber",
+          "title",
+          "visibility",
+          "published",
+          "version",
+          "updatedAt",
+          "thumbnailFileSetId"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/me": {
+      "get": {
+        "tags": ["Session"],
+        "summary": "The signed-in user and their role",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": null,
+        "responses": {
+          "200": {
+            "description": "The caller",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Me" } } }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/profile": {
+      "get": {
+        "tags": ["Reference"],
+        "summary": "The MODS profile as JSON Schema (draft 2020-12)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "responses": {
+          "200": {
+            "description": "CU MODS profile 0.1.0",
+            "content": {
+              "application/json": { "schema": { "type": "object", "additionalProperties": {} } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/coded-terms/{scheme}": {
+      "get": {
+        "tags": ["Reference"],
+        "summary": "The terms of one controlled vocabulary, in display order",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": { "$ref": "#/components/schemas/CodedTermScheme" },
+            "required": true,
+            "name": "scheme",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current (not deprecated) terms",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/CodedTerm" }
+                    }
+                  },
+                  "required": ["items"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/collections": {
+      "get": {
+        "tags": ["Collections"],
+        "summary": "List collections, oldest first",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": { "type": "string", "maxLength": 200, "description": "From `nextCursor`." },
+            "required": false,
+            "description": "From `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "description": "Page size, 1-100."
+            },
+            "required": false,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of collections",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/CollectionPage" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Collections"],
+        "summary": "Create a collection",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CollectionCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created; `Location` is its URL",
+            "headers": {
+              "ETag": {
+                "description": "The version, for If-Match",
+                "schema": { "type": "string" }
+              },
+              "Location": {
+                "description": "URL of the new collection",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Collection" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing data",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "422": {
+            "description": "The request refers to something that does not exist",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}": {
+      "get": {
+        "tags": ["Collections"],
+        "summary": "Read a collection",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The collection",
+            "headers": {
+              "ETag": { "description": "The version, for If-Match", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Collection" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Collections"],
+        "summary": "Change a collection (optimistic concurrency with If-Match)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+              "example": "\"3\""
+            },
+            "required": true,
+            "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+            "name": "if-match",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CollectionPatch" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new version",
+            "headers": {
+              "ETag": { "description": "The version, for If-Match", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Collection" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing data",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "412": {
+            "description": "The resource has changed (stale If-Match)",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "422": {
+            "description": "The request refers to something that does not exist",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "428": {
+            "description": "If-Match is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Collections"],
+        "summary": "Delete a collection (its works stay) (If-Match)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "admin",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+              "example": "\"3\""
+            },
+            "required": true,
+            "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+            "name": "if-match",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "412": {
+            "description": "The resource has changed (stale If-Match)",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "428": {
+            "description": "If-Match is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}/works/{workId}": {
+      "put": {
+        "tags": ["Collections"],
+        "summary": "Add a work to a collection, or move it",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "workId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/MembershipPut" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Already a member (moved if `position` changed)",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Membership" } }
+            }
+          },
+          "201": {
+            "description": "Added",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Membership" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Collections"],
+        "summary": "Remove a work from a collection",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "workId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": { "description": "Removed" },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works": {
+      "get": {
+        "tags": ["Works"],
+        "summary": "List works, oldest first; optionally search, filter and count facets",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": { "type": "string", "maxLength": 200, "description": "From `nextCursor`." },
+            "required": false,
+            "description": "From `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "description": "Page size, 1-100."
+            },
+            "required": false,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 500,
+              "description": "Keywords (web-search syntax: quotes, `or`, `-`) matched against titles, names, subjects and notes, the last one also as a prefix (as `GET /api/v1/search`), or the start of an accession number.",
+              "example": "flatirons"
+            },
+            "required": false,
+            "description": "Keywords (web-search syntax: quotes, `or`, `-`) matched against titles, names, subjects and notes, the last one also as a prefix (as `GET /api/v1/search`), or the start of an accession number.",
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+              },
+              "maxItems": 10,
+              "description": "Only members of this collection. Repeat to require several (AND); at most 10."
+            },
+            "required": false,
+            "description": "Only members of this collection. Repeat to require several (AND); at most 10.",
+            "name": "f.collection",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 500 },
+              "maxItems": 10,
+              "description": "Only works with this genre. Repeat to require several (AND); at most 10."
+            },
+            "required": false,
+            "description": "Only works with this genre. Repeat to require several (AND); at most 10.",
+            "name": "f.genre",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "allOf": [
+                { "$ref": "#/components/schemas/Visibility" },
+                { "description": "Only works with this visibility." }
+              ]
+            },
+            "required": false,
+            "description": "Only works with this visibility.",
+            "name": "f.visibility",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "Only published (`true`) or unpublished (`false`) works."
+            },
+            "required": false,
+            "description": "Only published (`true`) or unpublished (`false`) works.",
+            "name": "f.published",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(-?\\d{1,4})(?:-(-?\\d{1,4}))?$",
+              "description": "Only works whose dates overlap this year or range (inclusive), e.g. 1890-1899; negative years are BCE, e.g. -3650--3641.",
+              "example": "1890-1899"
+            },
+            "required": false,
+            "description": "Only works whose dates overlap this year or range (inclusive), e.g. 1890-1899; negative years are BCE, e.g. -3650--3641.",
+            "name": "f.year",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` adds `total` and `facets` (counts over every matching work, not just this page)."
+            },
+            "required": false,
+            "description": "`true` adds `total` and `facets` (counts over every matching work, not just this page).",
+            "name": "facets",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of works; with `facets=true` also the total and facet counts",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/WorkSummaryPage" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Works"],
+        "summary": "Create a work",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/WorkCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created; `Location` is its URL",
+            "headers": {
+              "ETag": {
+                "description": "The version, for If-Match",
+                "schema": { "type": "string" }
+              },
+              "Location": { "description": "URL of the new work", "schema": { "type": "string" } }
+            },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Work" } } }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing data",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works/{id}": {
+      "get": {
+        "tags": ["Works"],
+        "summary": "Read a work",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The work",
+            "headers": {
+              "ETag": { "description": "The version, for If-Match", "schema": { "type": "string" } }
+            },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Work" } } }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Works"],
+        "summary": "Change a work (optimistic concurrency with If-Match)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+              "example": "\"3\""
+            },
+            "required": true,
+            "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+            "name": "if-match",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/WorkPatch" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new version",
+            "headers": {
+              "ETag": { "description": "The version, for If-Match", "schema": { "type": "string" } }
+            },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Work" } } }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing data",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "412": {
+            "description": "The resource has changed (stale If-Match)",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "428": {
+            "description": "If-Match is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Works"],
+        "summary": "Delete a work with its file sets and history (If-Match)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "admin",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+              "example": "\"3\""
+            },
+            "required": true,
+            "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+            "name": "if-match",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "412": {
+            "description": "The resource has changed (stale If-Match)",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "428": {
+            "description": "If-Match is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works/{id}/revisions": {
+      "get": {
+        "tags": ["Works"],
+        "summary": "The record history of a work, newest first",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": { "type": "string", "maxLength": 200, "description": "From `nextCursor`." },
+            "required": false,
+            "description": "From `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "description": "Page size, 1-100."
+            },
+            "required": false,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of revisions",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/WorkRevisionPage" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/batches": {
+      "get": {
+        "tags": ["Batches"],
+        "summary": "List ingest batches, newest first",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": { "type": "string", "maxLength": 200, "description": "From `nextCursor`." },
+            "required": false,
+            "description": "From `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "description": "Page size, 1-100."
+            },
+            "required": false,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of batches",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BatchPage" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Batches"],
+        "summary": "Create an ingest batch (send Idempotency-Key to make retries safe)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[\\x21-\\x7E]+$",
+              "description": "Makes retries safe: a repeated create with the same key (same user and label) returns the batch the first one made.",
+              "example": "6f1d2b6e-batch-1"
+            },
+            "required": false,
+            "description": "Makes retries safe: a repeated create with the same key (same user and label) returns the batch the first one made.",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BatchCreate" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A retry: the batch this Idempotency-Key created before",
+            "headers": {
+              "ETag": {
+                "description": "The version, for If-Match",
+                "schema": { "type": "string" }
+              },
+              "Location": { "description": "URL of the batch", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Batch" } }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "headers": {
+              "ETag": {
+                "description": "The version, for If-Match",
+                "schema": { "type": "string" }
+              },
+              "Location": { "description": "URL of the batch", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Batch" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing data",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/batches/{id}": {
+      "get": {
+        "tags": ["Batches"],
+        "summary": "Read a batch: status, counts per row status and sheet-level issues",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The batch",
+            "headers": {
+              "ETag": { "description": "The version, for If-Match", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BatchDetail" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/batches/{id}/uploads": {
+      "post": {
+        "tags": ["Batches"],
+        "summary": "Presigned PUT URLs for the sheet and files (a valid batch must be validated again)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UploadsRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "URLs valid for 15 minutes",
+            "headers": {
+              "ETag": { "description": "The version, for If-Match", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Uploads" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "409": {
+            "description": "The resource is not in a state that allows this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/batches/{id}/validate": {
+      "post": {
+        "tags": ["Batches"],
+        "summary": "Validate the uploaded sheet and files (asynchronous: poll the batch)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Validation started; the batch is `validating` until it ends",
+            "headers": {
+              "ETag": {
+                "description": "The version, for If-Match",
+                "schema": { "type": "string" }
+              },
+              "Location": { "description": "URL of the batch", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Batch" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "409": {
+            "description": "The resource is not in a state that allows this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/batches/{id}/approve": {
+      "post": {
+        "tags": ["Batches"],
+        "summary": "Approve a valid batch and start processing it (If-Match; again at its new version: a no-op)",
+        "description": "The optional body sets what happens to each work once its last file set is processed: published, added to a collection (ADR 0044); and how its files are processed: `processing.transcribe`.",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+              "example": "\"3\""
+            },
+            "required": true,
+            "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+            "name": "if-match",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BatchApprove" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The approved batch",
+            "headers": {
+              "ETag": { "description": "The version, for If-Match", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Batch" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing data; The resource is not in a state that allows this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "412": {
+            "description": "The resource has changed (stale If-Match)",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "422": {
+            "description": "The request refers to something that does not exist",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "428": {
+            "description": "If-Match is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/batches/{id}/rows": {
+      "get": {
+        "tags": ["Batches"],
+        "summary": "The validated rows of a batch in sheet order, with their errors",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": { "type": "string", "maxLength": 200, "description": "From `nextCursor`." },
+            "required": false,
+            "description": "From `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "description": "Page size, 1-100."
+            },
+            "required": false,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "allOf": [
+                { "$ref": "#/components/schemas/RowStatus" },
+                { "description": "Only rows in this status." }
+              ]
+            },
+            "required": false,
+            "description": "Only rows in this status.",
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of rows",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BatchRowPage" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works/publish": {
+      "post": {
+        "tags": ["Works"],
+        "summary": "Publish many works: named ones or a batch’s (paged; resume with the cursor)",
+        "description": "Sets `published` on every selected work not already so: a new version (no If-Match: an edit based on an earlier read then fails with 412), a revision, its search document and a `work.changed` event, as `PATCH /works/{id}` gives one work.",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BulkSelection" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What this request did; `nextCursor` is set when the selection goes on (send it back)",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BulkResult" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works/unpublish": {
+      "post": {
+        "tags": ["Works"],
+        "summary": "Unpublish many works: named ones or a batch’s (paged; resume with the cursor)",
+        "description": "Sets `published` on every selected work not already so: a new version (no If-Match: an edit based on an earlier read then fails with 412), a revision, its search document and a `work.changed` event, as `PATCH /works/{id}` gives one work.",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BulkSelection" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What this request did; `nextCursor` is set when the selection goes on (send it back)",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BulkResult" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}/add-works": {
+      "post": {
+        "tags": ["Collections"],
+        "summary": "Add many works to a collection: named ones or a batch’s (paged; resume with the cursor)",
+        "description": "Works already members keep their place; the others follow the last member, in work id order (for a batch, the order it created them). Each added work gets its search document rebuilt and a `collection.changed member-added` event.",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BulkSelection" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What this request did; `nextCursor` is set when the selection goes on (send it back)",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BulkResult" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{id}/remove-works": {
+      "post": {
+        "tags": ["Collections"],
+        "summary": "Remove many works from a collection: named ones or a batch’s (paged; resume with the cursor)",
+        "description": "Works that are not members are left alone. Each removed work gets its search document rebuilt and a `collection.changed member-removed` event.",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BulkSelection" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What this request did; `nextCursor` is set when the selection goes on (send it back)",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BulkResult" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works/{id}/file-sets": {
+      "get": {
+        "tags": ["Works"],
+        "summary": "The work's file sets: access (A) before preservation (P), each by rank",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every file set of the work",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FileSetList" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works/{id}/file-sets/{fileSetId}/pages": {
+      "get": {
+        "tags": ["Works"],
+        "summary": "The pages of a PDF file set of the work, in order (S16d)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "fileSetId",
+            "in": "path"
+          },
+          {
+            "schema": { "type": "string", "maxLength": 200, "description": "From `nextCursor`." },
+            "required": false,
+            "description": "From `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 500,
+              "description": "Page size, 1-500."
+            },
+            "required": false,
+            "description": "Page size, 1-500.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of pages; each complete page is a IIIF image",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FileSetPageList" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works/{id}/file-sets/{fileSetId}/pages/{seq}/text": {
+      "get": {
+        "tags": ["Works"],
+        "summary": "The text of one page of a PDF file set of the work (S16e)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "fileSetId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "description": "Page number, from 1."
+            },
+            "required": true,
+            "description": "Page number, from 1.",
+            "name": "seq",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page's text and its words, boxes in the page image's pixels",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FileSetPageText" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works/{id}/file-sets/order": {
+      "put": {
+        "tags": ["Works"],
+        "summary": "Reorder the file sets of one role (a work edit: If-Match with the work ETag)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+              "example": "\"3\""
+            },
+            "required": true,
+            "description": "The ETag of the version being changed. Required (428 without it); 412 when stale.",
+            "name": "if-match",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/FileSetOrder" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The work's file sets in their new order; `ETag` is the work's new version",
+            "headers": {
+              "ETag": { "description": "The work's new version", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FileSetList" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "412": {
+            "description": "The resource has changed (stale If-Match)",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "422": {
+            "description": "The request refers to something that does not exist",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "428": {
+            "description": "If-Match is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/works/{id}/collections": {
+      "get": {
+        "tags": ["Works"],
+        "summary": "The collections the work belongs to, by title",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every collection of the work",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WorkCollectionList" }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/exports": {
+      "get": {
+        "tags": ["Exports"],
+        "summary": "List exports, newest first",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": { "type": "string", "maxLength": 200, "description": "From `nextCursor`." },
+            "required": false,
+            "description": "From `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "description": "Page size, 1-100."
+            },
+            "required": false,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of exports",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ExportPage" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Exports"],
+        "summary": "Export works as a CSV sheet or a zip of MODS (asynchronous: poll the export)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ExportCreate" } }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "headers": {
+              "ETag": { "description": "The version", "schema": { "type": "string" } },
+              "Location": { "description": "URL of the job", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Export" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/exports/{id}": {
+      "get": {
+        "tags": ["Exports"],
+        "summary": "Read an export; once completed, with a short-lived download URL",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The export",
+            "headers": { "ETag": { "description": "The version", "schema": { "type": "string" } } },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Export" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/metadata-imports": {
+      "get": {
+        "tags": ["Metadata imports"],
+        "summary": "List CSV metadata imports, newest first",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": { "type": "string", "maxLength": 200, "description": "From `nextCursor`." },
+            "required": false,
+            "description": "From `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "description": "Page size, 1-100."
+            },
+            "required": false,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of imports",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MetadataImportPage" }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Metadata imports"],
+        "summary": "Create a CSV metadata import and get the presigned URL for its sheet",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ImportCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created; PUT the sheet to `upload.url` within 15 minutes, then start it",
+            "headers": {
+              "ETag": { "description": "The version", "schema": { "type": "string" } },
+              "Location": { "description": "URL of the job", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ImportCreated" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "413": {
+            "description": "The request body is too large",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/metadata-imports/{id}/start": {
+      "post": {
+        "tags": ["Metadata imports"],
+        "summary": "Validate the uploaded sheet and, if every row is valid, apply it (asynchronous)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Started; the import is `validating`, then `applying`, until it ends",
+            "headers": {
+              "ETag": { "description": "The version", "schema": { "type": "string" } },
+              "Location": { "description": "URL of the job", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MetadataImport" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "409": {
+            "description": "The resource is not in a state that allows this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/metadata-imports/{id}": {
+      "get": {
+        "tags": ["Metadata imports"],
+        "summary": "Read an import: status, counts and sheet-level issues",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The import",
+            "headers": { "ETag": { "description": "The version", "schema": { "type": "string" } } },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MetadataImport" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/metadata-imports/{id}/rows": {
+      "get": {
+        "tags": ["Metadata imports"],
+        "summary": "The rows of an import in sheet order, with their errors",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0199c5a4-7e1f-7c3a-9d2e-4b5f6a7b8c9d"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": { "type": "string", "maxLength": 200, "description": "From `nextCursor`." },
+            "required": false,
+            "description": "From `nextCursor`.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "description": "Page size, 1-100."
+            },
+            "required": false,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "allOf": [
+                { "$ref": "#/components/schemas/ImportRowStatus" },
+                { "description": "Only rows in this status." }
+              ]
+            },
+            "required": false,
+            "description": "Only rows in this status.",
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of rows",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ImportRowPage" } }
+            }
+          },
+          "400": {
+            "description": "The request failed validation; The request is malformed",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "tags": ["Session"],
+        "summary": "Catalogue counts, what needs attention and the latest changes (five of each, newest first)",
+        "security": [{ "cognito": [] }],
+        "x-cdl-minimum-role": "viewer",
+        "responses": {
+          "200": {
+            "description": "The home page summary",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Dashboard" } }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "403": {
+            "description": "Your groups do not allow this",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          },
+          "503": {
+            "description": "The database is resuming; retry shortly",
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

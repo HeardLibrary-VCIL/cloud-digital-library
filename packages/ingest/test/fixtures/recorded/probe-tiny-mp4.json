@@ -1,0 +1,74 @@
+{
+  "ProbeResults": [
+    {
+      "Container": {
+        "BitRate": 212350,
+        "Duration": 5.0,
+        "Format": "mp4",
+        "Tracks": [
+          {
+            "Codec": "AVC",
+            "Duration": 5.0,
+            "Index": 1,
+            "TrackType": "video",
+            "VideoProperties": {
+              "BitDepth": 8,
+              "BitRate": 170950,
+              "CodecMetadata": {
+                "BitDepth": 8,
+                "ChromaSubsampling": "420",
+                "CodedFrameRate": {
+                  "Denominator": 2,
+                  "Numerator": 50
+                },
+                "ColorPrimaries": "UNSPECIFIED",
+                "Height": 360,
+                "Level": "3.1",
+                "MatrixCoefficients": "UNSPECIFIED",
+                "Profile": "High",
+                "ScanType": "Progressive",
+                "TransferCharacteristics": "UNSPECIFIED",
+                "Width": 640
+              },
+              "FrameRate": {
+                "Denominator": 1,
+                "Numerator": 25
+              },
+              "Height": 360,
+              "Width": 640
+            }
+          },
+          {
+            "AudioProperties": {
+              "BitDepth": 16,
+              "BitRate": 32425,
+              "Channels": 1,
+              "FrameRate": {
+                "Denominator": 256,
+                "Numerator": 11025
+              },
+              "LanguageCode": "und",
+              "SampleRate": 44100
+            },
+            "Codec": "AAC",
+            "Duration": 5.0,
+            "Index": 2,
+            "TrackType": "audio"
+          }
+        ]
+      },
+      "Metadata": {
+        "ETag": "\"93737bd3a2d2a9c878e902967ac87f3c\"",
+        "FileSize": 132719,
+        "LastModified": "2026-10-11T14:56:16-04:00",
+        "MimeType": "video/mp4"
+      },
+      "TrackMappings": [
+        {
+          "AudioTrackIndexes": [2],
+          "VideoTrackIndexes": [1]
+        }
+      ]
+    }
+  ]
+}
